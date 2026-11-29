@@ -30,10 +30,8 @@ import showcaseLandscape from "./assets/showcase-landscape.webp";
 import showcasePortrait from "./assets/showcase-portrait.webp";
 import showcaseNebula from "./assets/showcase-nebula.webp";
 
-type View = "landing" | "studio" | "admin";
+type View = "landing" | "studio" | "admin" | "terms" | "privacy";
 type StudioTab = "video" | "image" | "creations" | "profile";
-type LegalKind = "terms" | "privacy" | null;
-type SeoKind = "sitemap" | "robots" | null;
 
 const SITE_URL = "https://flow2-0-ochre.vercel.app";
 const STYLES: StylePreset[] = ["Cinematic", "Anime", "3D Render", "Realistic"];
@@ -45,45 +43,7 @@ const MOTIONS: { id: CameraMotion; label: string }[] = [
   { id: "pan-right", label: "Pan right" },
 ];
 
-const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE_URL}/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}/studio</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}/#about</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}/#showcase</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}/#alternatives</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}/#faq</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-</urlset>`;
 
-const ROBOTS_TXT = `User-agent: *
-Allow: /
-Disallow: /admin
-
-Sitemap: ${SITE_URL}/sitemap.xml`;
 
 const SHOWCASE: {
   img: string;
@@ -224,15 +184,6 @@ function formatDateTime(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   });
-}
-
-function downloadText(filename: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function Modal({
@@ -468,18 +419,72 @@ function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
   );
 }
 
+function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-40 border-b border-white/5 bg-[#0A0A0F]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <a href="/" aria-label="Flow 2.0 home" className="rounded-lg">
+            <Logo size={34} />
+          </a>
+          <a
+            href="/"
+            className="grad-bg btn-glow rounded-xl px-4 py-2 font-display text-sm font-bold text-white"
+          >
+            Back to home
+          </a>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-4 py-12">
+        <h1 className="font-display text-3xl font-extrabold">
+          {kind === "terms" ? "Terms of Service" : "Privacy Policy"}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--dim)]">
+          Last updated: November 29, 2026 · Flow 2.0 ({SITE_URL})
+        </p>
+        <div className="glass mt-6 rounded-2xl p-6">
+          <LegalContent kind={kind} />
+        </div>
+        <p className="mt-6 text-sm text-[var(--dim)]">
+          {kind === "terms" ? (
+            <>
+              Questions about these terms? See the{" "}
+              <a href="/privacy" className="font-semibold text-[var(--accent-2)] underline decoration-dotted">
+                Privacy Policy
+              </a>{" "}
+              or{" "}
+              <a href="/" className="font-semibold text-[var(--accent-2)] underline decoration-dotted">
+                return to Flow 2.0
+              </a>
+              .
+            </>
+          ) : (
+            <>
+              Questions about this policy? See the{" "}
+              <a href="/terms" className="font-semibold text-[var(--accent-2)] underline decoration-dotted">
+                Terms of Service
+              </a>{" "}
+              or{" "}
+              <a href="/" className="font-semibold text-[var(--accent-2)] underline decoration-dotted">
+                return to Flow 2.0
+              </a>
+              .
+            </>
+          )}
+        </p>
+      </main>
+    </div>
+  );
+}
+
 function Landing({
   user,
   onStart,
   onSignIn,
-  onOpenSeo,
-  onOpenLegal,
 }: {
   user: PublicUser | null;
   onStart: (prompt?: string) => void;
   onSignIn: () => void;
-  onOpenSeo: (kind: "sitemap" | "robots") => void;
-  onOpenLegal: (kind: "terms" | "privacy") => void;
 }) {
   const [heroPrompt, setHeroPrompt] = useState(
     "A neon-lit cyberpunk city street at night in the rain, cinematic",
@@ -499,7 +504,6 @@ function Landing({
             <a className="py-2 hover:text-white" href="#features">Features</a>
             <a className="py-2 hover:text-white" href="#alternatives">Alternatives</a>
             <a className="py-2 hover:text-white" href="#faq">FAQ</a>
-            <a className="py-2 hover:text-white" href="#deploy">Deploy</a>
           </nav>
           <div className="flex items-center gap-2">
             {user ? (
@@ -556,9 +560,11 @@ function Landing({
               <span className="grad-text">Unlimited Images</span> for Free
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-[var(--dim)] sm:text-lg">
-              Flow 2.0 is a text to video AI that turns a single sentence into cinematic video and
-              gallery-grade images — an AI filmmaking tool with camera control, free for everyone.
-              Type it, pick a style, hit Generate — no credit card, no watermark, no catch.
+              Flow 2.0 is a free AI filmmaking tool that turns a single sentence into an
+              8-second cinematic camera move over one AI-generated keyframe — plus
+              gallery-grade images. Honest and simple: the video is a camera move over a still
+              AI image, exported as WebM — not real AI motion. Type it, pick a style, hit
+              Generate — no credit card, no watermark, no catch.
             </p>
 
             <div className="glass grad-border rise-in mx-auto mt-8 max-w-2xl rounded-2xl p-3 text-left shadow-2xl">
@@ -697,11 +703,11 @@ function Landing({
             Every tile below started as the prompt printed on it. Video tiles play their camera
             move right here — hover or tap to feel the motion.
           </p>
-          <div className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SHOWCASE.map((item) => (
               <article
                 key={item.prompt}
-                className="glass card-hover group mb-4 break-inside-avoid overflow-hidden rounded-2xl"
+                className="glass card-hover group overflow-hidden rounded-2xl"
               >
                 <div className="relative overflow-hidden">
                   <img
@@ -709,7 +715,7 @@ function Landing({
                     alt={item.alt}
                     loading="lazy"
                     className={`w-full object-cover ${item.kind === "Video" ? `kb ${item.motion}` : "transition duration-500 group-hover:scale-105"}`}
-                    style={{ aspectRatio: item.ratio === "9:16" ? "4/5" : item.ratio === "1:1" ? "1/1" : "16/10" }}
+                    style={{ aspectRatio: "4/3" }}
                   />
                   <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold backdrop-blur">
                     {item.kind === "Video" ? "▶ VIDEO" : "🖼 IMAGE"}
@@ -796,15 +802,15 @@ function Landing({
             {[
               {
                 title: "Google Flow AI alternative — free",
-                body: "Love the idea of Google's Flow filmmaking studio but not the paywall? Flow 2.0 gives you the same prompt-to-scene workflow in your browser, free, with 5 videos a day.",
+                body: "Love the idea of Google's Flow filmmaking studio but not the paywall? Flow 2.0 gives you a similar prompt-to-scene workflow in your browser, free, with 5 videos a day. It is a free alternative to Google Flow — not Google Flow itself.",
               },
               {
                 title: "Google Veo video generator, online & free",
-                body: "Veo-class cinematic quality is the benchmark everyone chases. Flow 2.0's Cinematic preset targets that same filmic look — text to cinematic video AI, free, with no waitlist.",
+                body: "Veo sets the benchmark for cinematic quality. Flow 2.0's Cinematic preset aims for a similar filmic look — an 8-second camera move over an AI keyframe, free, with no waitlist. It is a free alternative, not Veo.",
               },
               {
                 title: "Sora AI free alternative",
-                body: "While Sora access stays limited and paid, Flow 2.0 is open to everyone today: describe a scene, choose a camera move, and export a clean clip in minutes.",
+                body: "While Sora access stays limited and paid, Flow 2.0 is open to everyone today: describe a scene, choose a camera move, and export a clean 8-second clip in minutes.",
               },
               {
                 title: "Runway Gen-3 alternative — free",
@@ -892,61 +898,6 @@ function Landing({
           </div>
         </section>
 
-        {/* DEPLOY / DOCS */}
-        <section id="deploy" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-12" aria-label="Deployment and SEO docs">
-          <h2 className="font-display text-3xl font-bold">Publishing &amp; deployment</h2>
-          <p className="mt-2 max-w-3xl text-[var(--dim)]">
-            Flow 2.0 is deployed on its canonical home at{" "}
-            <strong className="text-white">{SITE_URL}</strong> — a free Vercel subdomain (flow2.com
-            and flow20.com were already taken). This build is a plain static site: Vite + React,
-            no server, no environment variables, no API keys. The source lives on GitHub at{" "}
-            <a
-              className="font-semibold text-[var(--accent-2)] underline decoration-dotted"
-              href="https://github.com/gamerlazy590-maker/flow2-0"
-              target="_blank"
-              rel="noreferrer"
-            >
-              github.com/gamerlazy590-maker/flow2-0
-            </a>
-            .
-          </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <div className="glass rounded-2xl p-5">
-              <h3 className="font-display font-bold">🚀 Deploy to Vercel</h3>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[var(--dim)]">
-                <li>Push this project to the flow2-0 GitHub repo.</li>
-                <li>Import it in Vercel as project <strong className="text-white">flow2-0</strong> to claim the subdomain.</li>
-                <li>Ship it — no env vars needed on the free tier.</li>
-              </ol>
-            </div>
-            <div className="glass rounded-2xl p-5">
-              <h3 className="font-display font-bold">🗺️ sitemap.xml</h3>
-              <p className="mt-2 text-sm text-[var(--dim)]">
-                Auto-generated sitemap for {SITE_URL}, ready to submit to Google Search Console.
-              </p>
-              <button
-                type="button"
-                onClick={() => onOpenSeo("sitemap")}
-                className="mt-3 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:bg-white/10"
-              >
-                View sitemap.xml
-              </button>
-            </div>
-            <div className="glass rounded-2xl p-5">
-              <h3 className="font-display font-bold">🤖 robots.txt</h3>
-              <p className="mt-2 text-sm text-[var(--dim)]">
-                Crawl rules: everything indexable except the private /admin dashboard.
-              </p>
-              <button
-                type="button"
-                onClick={() => onOpenSeo("robots")}
-                className="mt-3 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:bg-white/10"
-              >
-                View robots.txt
-              </button>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-white/5 px-4 py-10">
@@ -967,26 +918,30 @@ function Landing({
               <li><a className="py-1 hover:text-white" href="#features">Features</a></li>
               <li><a className="py-1 hover:text-white" href="#alternatives">Flow vs Google Flow &amp; alternatives</a></li>
               <li><a className="py-1 hover:text-white" href="#faq">FAQ</a></li>
-              <li><a className="py-1 hover:text-white" href="#deploy">Deployment docs</a></li>
             </ul>
           </nav>
-          <nav aria-label="Legal and social" className="text-sm">
+          <nav aria-label="Legal and support" className="text-sm">
             <h3 className="font-display font-bold">Company</h3>
             <ul className="mt-3 space-y-2 text-[var(--dim)]">
               <li>
-                <button type="button" onClick={() => onOpenLegal("terms")} className="py-1 hover:text-white">
+                <a href="/terms" className="py-1 hover:text-white">
                   Terms of Service
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => onOpenLegal("privacy")} className="py-1 hover:text-white">
+                <a href="/privacy" className="py-1 hover:text-white">
                   Privacy Policy
-                </button>
+                </a>
               </li>
-              <li className="flex gap-3 pt-1">
-                <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="Flow 2.0 on X" className="rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-white/10">𝕏</a>
-                <a href="https://www.youtube.com" target="_blank" rel="noreferrer" aria-label="Flow 2.0 on YouTube" className="rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-white/10">▶</a>
-                <a href="https://www.instagram.com" target="_blank" rel="noreferrer" aria-label="Flow 2.0 on Instagram" className="rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-white/10">◎</a>
+              <li>
+                <a href="https://github.com/gamerlazy590-maker/flow2-0/issues" target="_blank" rel="noreferrer" className="py-1 hover:text-white">
+                  Support / Contact
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gamerlazy590-maker/flow2-0" target="_blank" rel="noreferrer" className="py-1 hover:text-white">
+                  GitHub — source code
+                </a>
               </li>
             </ul>
           </nav>
@@ -1756,16 +1711,18 @@ export default function App() {
       ? "admin"
       : path === "/studio"
         ? "studio"
-        : "landing";
+        : path === "/terms"
+          ? "terms"
+          : path === "/privacy"
+            ? "privacy"
+            : "landing";
   });
   const [authOpen, setAuthOpen] = useState(false);
-  const [legal, setLegal] = useState<LegalKind>(null);
-  const [seo, setSeo] = useState<SeoKind>(null);
   const [initialPrompt, setInitialPrompt] = useState("");
 
   useEffect(() => {
-    if (view === "studio" || view === "admin") {
-      window.history.replaceState(null, "", view === "admin" ? "/admin" : "/studio");
+    if (view === "studio" || view === "admin" || view === "terms" || view === "privacy") {
+      window.history.replaceState(null, "", `/${view}`);
     } else {
       window.history.replaceState(null, "", "/");
     }
@@ -1799,10 +1756,9 @@ export default function App() {
           user={user}
           onStart={openStudio}
           onSignIn={() => setAuthOpen(true)}
-          onOpenSeo={setSeo}
-          onOpenLegal={setLegal}
         />
       )}
+      {(view === "terms" || view === "privacy") && <LegalPage kind={view} />}
       {view === "studio" && user && (
         <Studio
           user={user}
@@ -1833,31 +1789,6 @@ export default function App() {
         </div>
       )}
       {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthed={handleAuthed} />}
-      {legal && (
-        <Modal title={legal === "terms" ? "Terms of Service" : "Privacy Policy"} onClose={() => setLegal(null)} wide>
-          <LegalContent kind={legal} />
-        </Modal>
-      )}
-      {seo && (
-        <Modal title={seo === "sitemap" ? "sitemap.xml" : "robots.txt"} onClose={() => setSeo(null)} wide>
-          <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-black/40 p-4 text-xs leading-relaxed text-[var(--dim)]">
-            {seo === "sitemap" ? SITEMAP_XML : ROBOTS_TXT}
-          </pre>
-          <button
-            type="button"
-            onClick={() =>
-              downloadText(
-                seo === "sitemap" ? "sitemap.xml" : "robots.txt",
-                seo === "sitemap" ? SITEMAP_XML : ROBOTS_TXT,
-                seo === "sitemap" ? "application/xml" : "text/plain",
-              )
-            }
-            className="grad-bg mt-4 rounded-xl px-5 py-2.5 font-display text-sm font-bold text-white"
-          >
-            Download {seo === "sitemap" ? "sitemap.xml" : "robots.txt"}
-          </button>
-        </Modal>
-      )}
     </div>
   );
 }

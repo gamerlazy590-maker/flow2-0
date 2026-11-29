@@ -1,12 +1,13 @@
-// Flow 2.0 — make /studio and /admin load as real static pages.
+// Flow 2.0 — make /studio, /admin, /terms and /privacy load as real
+// static pages.
 //
 // Vercel's rewrites in vercel.json are not taking effect on this project
-// (stale dashboard Build/Output overrides), so /studio and /admin return
+// (stale dashboard Build/Output overrides), so these routes return
 // Vercel 404s even though the app is a single-page app. The reliable fix
 // that needs no dashboard change: ship real copies of the built index.html
-// at dist/studio/index.html and dist/admin/index.html. Vercel serves
-// existing static files directly, and the app picks the view from the URL
-// path, so both routes open the right screen.
+// at dist/<route>/index.html. Vercel serves existing static files
+// directly, and the app picks the view from the URL path, so every route
+// opens the right screen.
 import { copyFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +18,7 @@ if (!existsSync(src)) {
   console.error("make-routes: dist/index.html not found — run vite build first");
   process.exit(1);
 }
-for (const route of ["studio", "admin"]) {
+for (const route of ["studio", "admin", "terms", "privacy"]) {
   const dir = join(root, "dist", route);
   mkdirSync(dir, { recursive: true });
   copyFileSync(src, join(dir, "index.html"));
