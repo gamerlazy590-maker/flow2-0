@@ -1,9 +1,10 @@
 // Flow 2.0 (Vercel version) — Firebase data layer.
 //
-// REAL ACCOUNTS: accounts, credits and creations live in Firebase
+// REAL ACCOUNTS: accounts and creations live in Firebase
 // (Auth + Firestore, project flow-2-0, free Spark plan) and sync across
 // every device and browser the user signs in on. Nothing account-related
-// is stored in localStorage any more.
+// is stored in localStorage any more. Videos are unlimited — there is no
+// daily video credit limit any more.
 //
 // Old browser-only accounts/creations do NOT carry over — the new version
 // requires a fresh registration (the sign-up screen says so). Video/image
@@ -32,7 +33,6 @@ import {
   getDocs,
   increment,
   query,
-  runTransaction,
   setDoc,
   updateDoc,
   where,
@@ -40,10 +40,9 @@ import {
 } from "firebase/firestore";
 import { ADMIN_EMAIL, auth, db } from "./firebase";
 
-export const DAILY_VIDEO_LIMIT = 5;
 export const VIDEO_DURATION_SECONDS = 8;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** Videos are unlimited — there is no daily video cap any more. */
 
 export type AspectRatio = "16:9" | "9:16" | "1:1";
 export type StylePreset = "Cinematic" | "Anime" | "3D Render" | "Realistic";
@@ -55,9 +54,10 @@ export interface UserDoc {
   displayName: string;
   createdAt: string; // ISO
   isAdmin: boolean;
-  dailyVideoCount: number; // videos used in the current rolling 24h window
-  lastResetTimestamp: number; // ms since epoch — start of the current 24h window
+  dailyVideoCount: number; // legacy field from the old 5/day limit — kept so old docs still load; no longer enforced
+  lastResetTimestamp: number; // legacy field from the old 5/day limit — kept so old docs still load; no longer enforced
   totalImages: number;
+  totalVideos: number; // lifetime videos generated (unlimited, no daily cap)
 }
 
 /** Firestore creations/{docId} document. */
@@ -86,11 +86,8 @@ export interface PublicUser {
   displayName: string;
   createdAt: string;
   isAdmin: boolean;
-  videoCreditsRemaining: number;
-  videoDailyLimit: number;
-  creditsResetAt: string; // ISO
   totalImages: number;
-  videoCount: number;
+  totalVideos: number; // lifetime videos generated — videos are unlimited
 }
 
 /** Shown when Firestore still has the default deny-all rules (not yet deployed). */
@@ -170,37 +167,23 @@ function validateEmail(email: string): string {
   return clean;
 }
 
-/** Roll the 24h window forward when it has expired. */
-function rollWindow(docData: UserDoc): { rolled: UserDoc; changed: boolean } {
-  if (Date.now() - docData.lastResetTimestamp >= DAY_MS) {
-    return {
-      rolled: { ...docData, dailyVideoCount: 0, lastResetTimestamp: Date.now() },
-      changed: true,
-    };
-  }
-  return { rolled: docData, changed: false };
-}
-
 function toPublicUser(uid: string, docData: UserDoc): PublicUser {
-  const { rolled } = rollWindow(docData);
   return {
     uid,
-    email: rolled.email,
-    displayName: rolled.displayName,
-    createdAt: rolled.createdAt,
-    isAdmin: rolled.isAdmin,
-    videoCreditsRemaining: Math.max(0, DAILY_VIDEO_LIMIT - rolled.dailyVideoCount),
-    videoDailyLimit: DAILY_VIDEO_LIMIT,
-    creditsResetAt: new Date(rolled.lastResetTimestamp + DAY_MS).toISOString(),
-    totalImages: rolled.totalImages,
-    videoCount: rolled.dailyVideoCount,
+    email: docData.email,
+    displayName: docData.displayName,
+    createdAt: docData.createdAt,
+    isAdmin: docData.isAdmin,
+    totalImages: docData.totalImages ?? 0,
+    totalVideos: docData.totalVideos ?? 0,
   };
 }
 
 /**
- * Read the user doc, rolling (and persisting) the 24h window when it
- * expired. Creates the doc with defaults if the Firebase Auth account
- * exists but the doc is missing (e.g. registration was interrupted).
+ * Read the user doc. Creates the doc with defaults if the Firebase Auth
+ * account exists but the doc is missing (e.g. registration was interrupted).
+ * Docs written by the old version (with dailyVideoCount / lastResetTimestamp
+ * from the 5/day limit) still load fine — those fields are simply ignored now.
  */
 async function loadPublicUser(uid: string, fbUser: FirebaseUser): Promise<PublicUser> {
   const ref = doc(db, "users", uid);
@@ -218,19 +201,12 @@ async function loadPublicUser(uid: string, fbUser: FirebaseUser): Promise<Public
         dailyVideoCount: 0,
         lastResetTimestamp: Date.now(),
         totalImages: 0,
+        totalVideos: 0,
       };
       await setDoc(ref, fresh);
       return toPublicUser(uid, fresh);
     }
-    const data = snap.data() as UserDoc;
-    const { rolled, changed } = rollWindow(data);
-    if (changed) {
-      await updateDoc(ref, {
-        dailyVideoCount: 0,
-        lastResetTimestamp: rolled.lastResetTimestamp,
-      });
-    }
-    return toPublicUser(uid, rolled);
+    return toPublicUser(uid, snap.data() as UserDoc);
   } catch (err) {
     throw friendlyFirestoreError(err);
   }
@@ -274,6 +250,7 @@ export async function register(
       dailyVideoCount: 0,
       lastResetTimestamp: Date.now(),
       totalImages: 0,
+      totalVideos: 0,
     };
     try {
       await setDoc(doc(db, "users", cred.user.uid), userDoc);
@@ -354,33 +331,14 @@ export async function updateDisplayName(uid: string, displayName: string): Promi
   }
 }
 
-/** Consume one video credit (rolls the window first). Throws when out of credits. */
-export async function consumeVideoCredit(uid: string): Promise<PublicUser> {
+/** Videos are unlimited — generation never consumes a credit and never blocks. */
+export async function bumpVideoCount(uid: string): Promise<void> {
   const fbUser = auth.currentUser;
-  if (!fbUser || fbUser.uid !== uid) throw new Error("You are not signed in. Sign in and try again.");
-  const ref = doc(db, "users", uid);
+  if (!fbUser || fbUser.uid !== uid) return;
   try {
-    const updated = await runTransaction(db, async (tx) => {
-      const snap = await tx.get(ref);
-      if (!snap.exists()) throw new Error("Account not found.");
-      const data = snap.data() as UserDoc;
-      const { rolled } = rollWindow(data);
-      if (rolled.dailyVideoCount >= DAILY_VIDEO_LIMIT) {
-        throw new Error(
-          `You've used all ${DAILY_VIDEO_LIMIT} free video credits for today. Images are still unlimited — or come back when your credits reset.`,
-        );
-      }
-      const next: UserDoc = {
-        ...rolled,
-        dailyVideoCount: rolled.dailyVideoCount + 1,
-      };
-      tx.set(ref, next);
-      return next;
-    });
-    return toPublicUser(uid, updated);
-  } catch (err) {
-    if (err instanceof Error && err.message.startsWith("You've used all")) throw err;
-    throw friendlyFirestoreError(err);
+    await updateDoc(doc(db, "users", uid), { totalVideos: increment(1) });
+  } catch {
+    // Video counting is best-effort; a failed bump must never block the creation.
   }
 }
 
@@ -474,7 +432,7 @@ export async function adminStats(): Promise<{
   totalCreations: number;
   totalImages: number;
   totalVideos: number;
-  users: (PublicUser & { videoCountToday: number })[];
+  users: PublicUser[];
 }> {
   try {
     const [userSnap, creationSnap] = await Promise.all([
@@ -482,10 +440,7 @@ export async function adminStats(): Promise<{
       getDocs(collection(db, "creations")),
     ]);
     const users = userSnap.docs
-      .map((d) => {
-        const pub = toPublicUser(d.id, d.data() as UserDoc);
-        return { ...pub, videoCountToday: pub.videoCount };
-      })
+      .map((d) => toPublicUser(d.id, d.data() as UserDoc))
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     const creations = creationSnap.docs.map((d) => d.data() as CreationDoc);
     return {

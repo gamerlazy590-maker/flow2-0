@@ -2,7 +2,7 @@
 
 Flow 2.0 is a free AI image & video generator web app:
 
-- **Text-to-Video** — 5 free video generations per day (rolling 24-hour window),
+- **Text-to-Video** — unlimited free video generations,
   rendered as real 8-second video clips (camera move over an AI keyframe).
 - **Text-to-Image** — unlimited free image generations.
 - Accounts with salted-hash passwords, per-user creations library, and an
@@ -36,7 +36,7 @@ Canonical deployment: **https://flow2-0-ochre.vercel.app**
   browsers, and clearing browser data deletes them. The app says this in
   the FAQ, the Profile tab, and the Privacy Policy.
 - **Admin dashboard:** shows every account registered in the same browser,
-  with totals, video credits used, and total images.
+  with totals, videos generated, and total images.
 
 ## Deploy it yourself: GitHub → Vercel (step by step)
 

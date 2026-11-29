@@ -5,8 +5,8 @@ import {
   addCreation,
   adminStats,
   bumpImageCount,
+  bumpVideoCount,
   changePassword,
-  consumeVideoCredit,
   deleteCreation,
   listCreations,
   login,
@@ -15,7 +15,6 @@ import {
   register,
   signInWithGoogle,
   updateDisplayName,
-  DAILY_VIDEO_LIMIT,
   VIDEO_DURATION_SECONDS,
   type AspectRatio,
   type CameraMotion,
@@ -114,15 +113,15 @@ const SHOWCASE: {
 const FAQS = [
   {
     q: "What is Flow 2.0?",
-    a: "Flow 2.0 is a free AI video generator and image creator that runs entirely in your browser at flow2-0-ochre.vercel.app. Type a prompt and Flow turns it into an 8-second video clip (5 free a day) or an HD image (free — 1 image per 45 seconds on the free image tier, with no total cap). It is an independent app — a free alternative in the same category as Google Flow, Veo, Sora, Runway, and Kling, without their subscriptions or watermarks. Honest note: videos here are cinematic camera moves over one AI-generated keyframe, not real AI motion — real AI motion video needs a paid API, and this free version does not include one.",
+    a: "Flow 2.0 is a free AI video generator and image creator that runs entirely in your browser at flow2-0-ochre.vercel.app. Type a prompt and Flow turns it into an 8-second video clip (unlimited and free) or an HD image (free — 1 image per 45 seconds on the free image tier, with no total cap). It is an independent app — a free alternative in the same category as Google Flow, Veo, Sora, Runway, and Kling, without their subscriptions or watermarks. Honest note: videos here are cinematic camera moves over one AI-generated keyframe, not real AI motion — real AI motion video needs a paid API, and this free version does not include one.",
   },
   {
     q: "Is Flow 2.0 really free?",
-    a: "Yes. Every account gets 5 free AI video generations per day and unlimited AI image generations, forever — no total cap on images. One honest limit: the free image service allows 1 image every 45 seconds, so Flow 2.0 waits briefly between generations and retries automatically if the limit is hit, instead of showing you a broken result. There is no paid tier and we never ask for a credit card — it's a free AI video maker in the truest sense.",
+    a: "Yes. Every account gets unlimited AI video generations and unlimited AI image generations, forever — no total cap on either. One honest limit: the free image service allows 1 image every 45 seconds, so Flow 2.0 waits briefly between generations and retries automatically if the limit is hit, instead of showing you a broken result. There is no paid tier and we never ask for a credit card — it's a free AI video maker in the truest sense.",
   },
   {
-    q: "How do the daily video credits work?",
-    a: "Your window starts with your account. You can generate up to 5 videos in any rolling 24-hour window; when the window rolls over, your counter resets to 5/5 automatically. Image generations never consume video credits, but the free image service allows 1 image every 45 seconds, so back-to-back generations wait briefly.",
+    q: "Are video generations really unlimited?",
+    a: "Yes. There is no daily cap on videos — generate as many 8-second clips as you like. The only wait is the free image service's limit of 1 image every 45 seconds: every video starts from one AI-generated keyframe, so back-to-back generations wait briefly and Flow retries automatically if the limit is hit.",
   },
   {
     q: "What can I create with Flow 2.0?",
@@ -130,7 +129,7 @@ const FAQS = [
   },
   {
     q: "Is Flow 2.0 a good Google Flow AI alternative — and how does it compare to Veo, Sora, Runway, and Kling?",
-    a: "Flow 2.0 is an independent, free alternative — it is not Google Flow, Veo, Sora, Runway, or Kling, and it isn't affiliated with them. People searching for a Google Flow AI alternative free, a way to use a Google Veo video generator online without a subscription, a Sora AI free alternative, a Runway Gen-3 alternative free, or a Kling AI free alternative online usually want the same things: text to cinematic video, no watermark, and no credit card. That's exactly the gap Flow 2.0 fills — 5 free videos a day and unlimited images (1 every 45 seconds), right in the browser.",
+    a: "Flow 2.0 is an independent, free alternative — it is not Google Flow, Veo, Sora, Runway, or Kling, and it isn't affiliated with them. People searching for a Google Flow AI alternative free, a way to use a Google Veo video generator online without a subscription, a Sora AI free alternative, a Runway Gen-3 alternative free, or a Kling AI free alternative online usually want the same things: text to cinematic video, no watermark, and no credit card. That's exactly the gap Flow 2.0 fills — unlimited free videos and unlimited images (1 every 45 seconds), right in the browser.",
   },
   {
     q: "How do I make AI movies with a consistent face and characters?",
@@ -138,7 +137,7 @@ const FAQS = [
   },
   {
     q: "Can I use Flow 2.0 as an AI video storyboard creator?",
-    a: "Yes — that's a workflow many creators love. Generate unlimited images first as storyboard frames for each shot (they're free, 1 every 45 seconds), arrange them in My Creations in scene order, then spend your daily video credits only on the shots that matter. It works like an AI video storyboard creator online, without paying for a separate storyboarding tool.",
+    a: "Yes — that's a workflow many creators love. Generate unlimited images first as storyboard frames for each shot (they're free, 1 every 45 seconds), arrange them in My Creations in scene order, then turn the shots that matter into videos — videos are unlimited too. It works like an AI video storyboard creator online, without paying for a separate storyboarding tool.",
   },
   {
     q: "Does Flow 2.0 support image to video and scene extension?",
@@ -158,7 +157,7 @@ const FAQS = [
   },
   {
     q: "Where are my account and creations stored?",
-    a: "In your Flow 2.0 account, stored with Firebase (Google's free backend): your email, display name, daily video credits, and your creations (each saved as its prompt plus the image it was made from) live in a secure database and sync across every device you sign in on. Clearing your browser data no longer deletes them. Your password is handled by Firebase Authentication and is never stored in plain text. Generation itself still runs in your browser — Firebase only stores your account and creation records.",
+    a: "In your Flow 2.0 account, stored with Firebase (Google's free backend): your email, display name, usage counts, and your creations (each saved as its prompt plus the image it was made from) live in a secure database and sync across every device you sign in on. Clearing your browser data no longer deletes them. Your password is handled by Firebase Authentication and is never stored in plain text. Generation itself still runs in your browser — Firebase only stores your account and creation records.",
   },
   {
     q: "Do I need an account to browse the showcase?",
@@ -175,15 +174,6 @@ function formatDate(iso: string): string {
     year: "numeric",
     month: "short",
     day: "numeric",
-  });
-}
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
   });
 }
 
@@ -380,9 +370,10 @@ function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
           is a free creative tool. By creating an account you agree to these terms.
         </p>
         <p>
-          <strong className="text-white">The service.</strong> Every account may generate up to 5
-          AI videos per rolling 24-hour window and unlimited AI images. Limits keep the free
-          service fast and fair for everyone and may be adjusted with notice on this page.
+          <strong className="text-white">The service.</strong> Every account may generate
+          unlimited AI videos and unlimited AI images. The free image service allows 1 image
+          every 45 seconds, so generations are paced briefly. Usage limits may be adjusted
+          with notice on this page.
         </p>
         <p>
           <strong className="text-white">Your content.</strong> You own the media you generate and
@@ -410,7 +401,7 @@ function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
       </p>
       <p>
         <strong className="text-white">What we store.</strong> Your email, display name, your
-        daily video credit counter, and the media you generate with its prompts — stored in
+        video and image usage counts, and the media you generate with its prompts — stored in
         Firebase (Firestore database) so your account syncs across your devices. Your password
         is handled by Firebase Authentication and is never stored in plain text.
       </p>
@@ -565,7 +556,7 @@ function Landing({
           <div className="relative mx-auto max-w-4xl text-center">
             <p className="glass mx-auto mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-[var(--dim)]">
               <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-              100% FREE · 5 VIDEOS A DAY · UNLIMITED IMAGES
+              100% FREE · UNLIMITED VIDEOS · UNLIMITED IMAGES
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
               Flow 2.0 — Create Stunning AI Videos &amp;{" "}
@@ -630,7 +621,7 @@ function Landing({
 
             <dl className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-3 text-center">
               {[
-                ["5 / day", "free AI videos"],
+                ["∞", "free AI videos"],
                 ["∞", "HD images"],
                 ["$0", "no credit card"],
               ].map(([big, small]) => (
@@ -654,7 +645,7 @@ function Landing({
                 image creator that lives entirely in your browser. You describe a scene in plain
                 words, and Flow turns that text into a cinematic video — with real camera moves
                 like zooms and pans — or a high-resolution image in styles from photorealistic to
-                anime. Every account gets <strong className="text-white">5 free videos a day</strong>{" "}
+                anime. Every account gets <strong className="text-white">unlimited videos</strong>{" "}
                 and <strong className="text-white">unlimited images</strong> (1 every 45
                 seconds), with no credit card and no watermark.
               </p>
@@ -754,8 +745,8 @@ function Landing({
             {[
               {
                 icon: "🎬",
-                title: "5 Free Daily Videos",
-                body: "Five full AI video generations every 24 hours, with cinematic camera moves — zoom, pan, and more. The counter resets automatically.",
+                title: "Unlimited Free Videos",
+                body: "Unlimited AI video generations, with cinematic camera moves — zoom, pan, and more. Generate as many clips as you like, free.",
               },
               {
                 icon: "🖼️",
@@ -815,7 +806,7 @@ function Landing({
             {[
               {
                 title: "Google Flow AI alternative — free",
-                body: "Love the idea of Google's Flow filmmaking studio but not the paywall? Flow 2.0 gives you a similar prompt-to-scene workflow in your browser, free, with 5 videos a day. It is a free alternative to Google Flow — not Google Flow itself.",
+                body: "Love the idea of Google's Flow filmmaking studio but not the paywall? Flow 2.0 gives you a similar prompt-to-scene workflow in your browser, free, with unlimited videos. It is a free alternative to Google Flow — not Google Flow itself.",
               },
               {
                 title: "Google Veo video generator, online & free",
@@ -835,7 +826,7 @@ function Landing({
               },
               {
                 title: "An AI story video maker that stays free",
-                body: "Storyboard with unlimited images, keep characters consistent with a reusable character description, then spend your 5 daily video credits on the scenes that carry your story.",
+                body: "Storyboard with unlimited images, keep characters consistent with a reusable character description, then turn the scenes that carry your story into videos — unlimited, free.",
               },
             ].map((card) => (
               <article key={card.title} className="glass card-hover rounded-2xl p-5">
@@ -865,7 +856,7 @@ function Landing({
                 <tbody className="text-[var(--dim)]">
                   {[
                     ["Price", "Free — $0, no paid tier", "Requires a paid Google AI subscription"],
-                    ["Free videos", "5 every day, resetting on a rolling 24h window", "Bound to subscription credits"],
+                    ["Free videos", "Unlimited, free", "Bound to subscription credits"],
                     ["Images", "Unlimited HD image generation", "Focused on video workflows"],
                     ["Watermark", "None — clean downloads", "Varies by plan and output"],
                     ["Credit card", "Never asked for one", "Required for the subscription"],
@@ -918,7 +909,7 @@ function Landing({
           <div>
             <Logo size={32} />
             <p className="mt-3 max-w-xs text-sm text-[var(--dim)]">
-              The free AI video &amp; image generator. 5 free videos a day, unlimited images,
+              The free AI video &amp; image generator. Unlimited videos, unlimited images,
               no credit card required.
             </p>
             <p className="mt-2 text-sm text-[var(--dim)]">{SITE_URL}</p>
@@ -971,10 +962,7 @@ function CreditBadge({ user }: { user: PublicUser }) {
   return (
     <div className="glass flex flex-wrap items-center gap-x-4 gap-y-1 rounded-full px-4 py-2 text-sm">
       <span>
-        🎬 Daily Video Credits:{" "}
-        <strong className="font-display">
-          {user.videoCreditsRemaining}/{user.videoDailyLimit} Remaining
-        </strong>
+        🎬 Video Credits: <strong className="font-display grad-text">Unlimited</strong>
       </span>
       <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden="true" />
       <span>
@@ -988,12 +976,10 @@ function GeneratorPanel({
   kind,
   initialPrompt,
   user,
-  onUserChange,
 }: {
   kind: "video" | "image";
   initialPrompt: string;
   user: PublicUser;
-  onUserChange: (user: PublicUser) => void;
 }) {
   const [prompt, setPrompt] = useState(initialPrompt);
   const [negEnabled, setNegEnabled] = useState(false);
@@ -1027,12 +1013,6 @@ function GeneratorPanel({
       setFormError("Describe what you want to create — at least a few words.");
       return;
     }
-    if (kind === "video" && user.videoCreditsRemaining <= 0) {
-      setFormError(
-        `You've used all ${DAILY_VIDEO_LIMIT} free video credits for today. Images are still free (1 per 45 seconds) — or come back when your credits reset.`,
-      );
-      return;
-    }
     if (cooldownLeft > 0) {
       setFormError(
         `Free limit: 1 image per 45 seconds — next try in ${cooldownLeft}s.`,
@@ -1041,9 +1021,10 @@ function GeneratorPanel({
     }
     setBusy(true);
     try {
-      // Generate FIRST, and only consume a video credit after a real
+      // Generate FIRST, and only record the creation after a real
       // image is confirmed. A rate-limit placeholder or a failed request
-      // never costs a credit and never becomes a creation.
+      // never becomes a creation. Videos are unlimited — no credit is
+      // consumed and generation never blocks on credits.
       setStatusMsg("Generating your image…");
       const { imageUrl } = await generateImage(
         {
@@ -1054,11 +1035,6 @@ function GeneratorPanel({
         },
         (msg) => setStatusMsg(msg),
       );
-      let freshUser = user;
-      if (kind === "video") {
-        freshUser = await consumeVideoCredit(user.uid);
-        onUserChange(freshUser);
-      }
       const creation = await addCreation({
         userId: user.uid,
         ownerEmail: user.email,
@@ -1071,6 +1047,7 @@ function GeneratorPanel({
         imageUrl,
       });
       if (kind === "image") await bumpImageCount(user.uid);
+      if (kind === "video") await bumpVideoCount(user.uid);
       setLatest(creation);
       setStatusMsg("");
     } catch (err) {
@@ -1086,8 +1063,6 @@ function GeneratorPanel({
     await handleGenerate();
   };
 
-  const outOfCredits = kind === "video" && user.videoCreditsRemaining <= 0;
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <form onSubmit={submit} className="glass h-fit rounded-2xl p-5">
@@ -1096,8 +1071,8 @@ function GeneratorPanel({
         </h2>
         <p className="mt-1 text-sm text-[var(--dim)]">
           {kind === "video"
-            ? `One generation = one daily video credit. You get a real ${VIDEO_DURATION_SECONDS}-second video clip: your AI keyframe animated with your chosen camera move, downloadable as WebM.`
-            : "Images are free and never touch your video credits — the free image service allows 1 image every 45 seconds, so Flow waits briefly between generations."}
+            ? `Videos are unlimited and free. You get a real ${VIDEO_DURATION_SECONDS}-second video clip: your AI keyframe animated with your chosen camera move, downloadable as WebM.`
+            : "Images are free too — the free image service allows 1 image every 45 seconds, so Flow waits briefly between generations."}
         </p>
 
         <label htmlFor={`prompt-${kind}`} className="mb-1.5 mt-5 block text-sm font-semibold">
@@ -1237,18 +1212,13 @@ function GeneratorPanel({
             : cooldownLeft > 0
               ? `Wait ${cooldownLeft}s — free limit: 1 image per 45 seconds`
               : kind === "video"
-                ? `Generate Video (${user.videoCreditsRemaining}/${user.videoDailyLimit} credits left)`
+                ? "Generate Video — Free"
                 : "Generate Image — Free"}
         </button>
         {cooldownLeft > 0 && !busy && (
           <p className="mt-3 text-center text-sm text-[var(--dim)]">
             Free limit: 1 image per 45 seconds — next try in {cooldownLeft}s. The button
             unlocks automatically.
-          </p>
-        )}
-        {outOfCredits && (
-          <p className="mt-3 text-center text-sm text-[var(--dim)]">
-            Video credits reset {formatDateTime(user.creditsResetAt)}. Images stay free (1 per 45 seconds) in the meantime.
           </p>
         )}
         <p className="mt-4 text-xs leading-relaxed text-[var(--dim)]">
@@ -1461,7 +1431,7 @@ function ProfileTab({ user, onUserChange }: { user: PublicUser; onUserChange: (u
           <div className="flex justify-between gap-3"><dt>Email</dt><dd className="font-semibold text-white">{user.email}</dd></div>
           <div className="flex justify-between gap-3"><dt>Joined</dt><dd>{formatDate(user.createdAt)}</dd></div>
           <div className="flex justify-between gap-3"><dt>Role</dt><dd>{user.isAdmin ? "Owner / Admin" : "Creator"}</dd></div>
-          <div className="flex justify-between gap-3"><dt>Video credits</dt><dd>{user.videoCreditsRemaining}/{user.videoDailyLimit} (reset {formatDateTime(user.creditsResetAt)})</dd></div>
+          <div className="flex justify-between gap-3"><dt>Videos generated</dt><dd>{user.totalVideos}</dd></div>
           <div className="flex justify-between gap-3"><dt>Images generated</dt><dd>{user.totalImages}</dd></div>
         </dl>
         <form onSubmit={saveName} className="mt-5">
@@ -1607,10 +1577,10 @@ function Studio({
             {tab === "profile" && "Profile Settings"}
           </h1>
           {tab === "video" && (
-            <GeneratorPanel kind="video" initialPrompt={initialPrompt} user={user} onUserChange={onUserChange} />
+            <GeneratorPanel kind="video" initialPrompt={initialPrompt} user={user} />
           )}
           {tab === "image" && (
-            <GeneratorPanel kind="image" initialPrompt={initialPrompt} user={user} onUserChange={onUserChange} />
+            <GeneratorPanel kind="image" initialPrompt={initialPrompt} user={user} />
           )}
           {tab === "creations" && <CreationsGrid user={user} />}
           {tab === "profile" && <ProfileTab user={user} onUserChange={onUserChange} />}
@@ -1730,7 +1700,7 @@ function AdminDashboard({
                   <th scope="col" className="px-5 py-3">Email</th>
                   <th scope="col" className="px-5 py-3">Name</th>
                   <th scope="col" className="px-5 py-3">Joined</th>
-                  <th scope="col" className="px-5 py-3">Videos today</th>
+                  <th scope="col" className="px-5 py-3">Videos</th>
                   <th scope="col" className="px-5 py-3">Total images</th>
                   <th scope="col" className="px-5 py-3">Role</th>
                 </tr>
@@ -1741,7 +1711,7 @@ function AdminDashboard({
                     <td className="px-5 py-3 font-semibold text-white">{u.email}</td>
                     <td className="px-5 py-3">{u.displayName}</td>
                     <td className="px-5 py-3">{formatDate(u.createdAt)}</td>
-                    <td className="px-5 py-3">{u.videoCountToday} / {u.videoDailyLimit}</td>
+                    <td className="px-5 py-3">{u.totalVideos}</td>
                     <td className="px-5 py-3">{u.totalImages}</td>
                     <td className="px-5 py-3">{u.isAdmin ? "Owner" : "Creator"}</td>
                   </tr>
