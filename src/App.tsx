@@ -8,10 +8,10 @@ import {
   changePassword,
   consumeVideoCredit,
   deleteCreation,
-  getSession,
   listCreations,
   login,
   logout,
+  onAuthChange,
   register,
   updateDisplayName,
   DAILY_VIDEO_LIMIT,
@@ -153,11 +153,11 @@ const FAQS = [
   },
   {
     q: "Can I download my creations?",
-    a: "Yes. Images download as full-resolution files, and videos download as 8-second WebM clips from My Creations. Download anything you want to keep — your library lives in this browser, so it does not follow you to another device.",
+    a: "Yes. Images download as full-resolution files, and videos download as 8-second WebM clips from My Creations. Your library is saved to your account and follows you to any device you sign in on — download anything you want to keep as a backup.",
   },
   {
     q: "Where are my account and creations stored?",
-    a: "In this browser only. This version of Flow 2.0 has no server: your account (email, display name, and a salted hash of your password — never the password itself), your daily video credits, and your creations are stored in your browser's local storage. They are not synced to any server or to your other devices, and clearing your browser data will delete them. That is the trade-off that keeps Flow 2.0 free with no sign-up server and no API keys.",
+    a: "In your Flow 2.0 account, stored with Firebase (Google's free backend): your email, display name, daily video credits, and your creations (each saved as its prompt plus the image it was made from) live in a secure database and sync across every device you sign in on. Clearing your browser data no longer deletes them. Your password is handled by Firebase Authentication and is never stored in plain text. Generation itself still runs in your browser — Firebase only stores your account and creation records.",
   },
   {
     q: "Do I need an account to browse the showcase?",
@@ -275,6 +275,12 @@ function AuthModal({
             />
           </div>
         )}
+        {mode === "register" && (
+          <p className="rounded-lg border border-[var(--border)] bg-black/30 px-3 py-2 text-sm text-[var(--dim)]">
+            Accounts are now real and sync across devices. If you had an account on the old
+            version, please register again.
+          </p>
+        )}
         <div>
           <label htmlFor="auth-email" className="mb-1 block text-sm font-semibold">
             Email
@@ -345,14 +351,14 @@ function AuthModal({
       </button>
       {googleNote && (
         <p className="mt-3 rounded-lg border border-[var(--border)] bg-black/30 px-3 py-2 text-sm text-[var(--dim)]">
-          Google sign-in isn't available in this free local version — your free email account
-          takes ten seconds and works the same way in this browser.
+          Google sign-in isn't enabled — your free email account takes ten seconds and works
+          on any device.
         </p>
       )}
       <p className="mt-4 text-center text-xs text-[var(--dim)]">
-        Passwords are stored only as salted PBKDF2 hashes in this browser — never in plain text,
-        and never sent to a server (there is no server). The first account registered in this
-        browser becomes the site owner with admin access.
+        Your account is stored securely with Firebase Authentication (Google) and syncs
+        across your devices — your password is never stored in plain text. The site owner
+        has admin access.
       </p>
     </Modal>
   );
@@ -377,14 +383,13 @@ function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
           don't generate content that is illegal, infringing, or harmful.
         </p>
         <p>
-          <strong className="text-white">Accounts.</strong> Keep your password private. This
-          version stores accounts only in your own browser, so the site owner can only see
-          accounts created in the same browser. The site owner may suspend accounts that abuse
-          the service or attempt to bypass usage limits.
+          <strong className="text-white">Accounts.</strong> Keep your password private. Accounts
+          are stored with Firebase Authentication and sync across your devices. The site owner
+          may suspend accounts that abuse the service or attempt to bypass usage limits.
         </p>
         <p>
           <strong className="text-white">Availability.</strong> The service is provided "as is"
-          without warranties; generated media is stored on a best-effort basis in your browser,
+          without warranties; generated media is stored on a best-effort basis in your account,
           so download anything you want to keep.
         </p>
       </div>
@@ -397,10 +402,10 @@ function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
         needed to run your account.
       </p>
       <p>
-        <strong className="text-white">What we store.</strong> Your email, display name, a salted
-        hash of your password (never the password itself), your daily video credit counter, and
-        the media you generate with its prompts — all stored only in your own browser's local
-        storage. There is no server, so nothing leaves your device to us.
+        <strong className="text-white">What we store.</strong> Your email, display name, your
+        daily video credit counter, and the media you generate with its prompts — stored in
+        Firebase (Firestore database) so your account syncs across your devices. Your password
+        is handled by Firebase Authentication and is never stored in plain text.
       </p>
       <p>
         <strong className="text-white">What we don't do.</strong> We don't sell your data, we
@@ -408,12 +413,12 @@ function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
       </p>
       <p>
         <strong className="text-white">Admin visibility.</strong> The site owner can see account
-        emails, registration dates, and usage counts in the admin dashboard for accounts created
-        in the same browser — never passwords, which are stored only as salted hashes.
+        emails, registration dates, and usage counts in the admin dashboard — never passwords.
       </p>
       <p>
-        <strong className="text-white">Deletion.</strong> Deleting a creation removes it from your
-        browser. To delete your whole account, clear Flow 2.0's data in your browser settings.
+        <strong className="text-white">Deletion.</strong> Deleting a creation removes it from
+        your account on all devices. To delete your whole account, contact support via the
+        Support / Contact link in the footer.
       </p>
     </div>
   );
@@ -667,8 +672,9 @@ function Landing({
                 <strong className="text-white">Honest note:</strong> videos on Flow 2.0 are
                 8-second camera moves over one AI-generated keyframe, exported as WebM — not real
                 AI motion. Real AI motion video needs a paid API, and this free version does not
-                include one. Your account and creations also live in this browser only (see the
-                FAQ) — there is no server behind this site.
+                include one. Your account and creations are saved to your account with Firebase
+                and follow you across devices (see the FAQ) — generation itself still runs in
+                your browser.
               </p>
               <button
                 type="button"
@@ -1043,10 +1049,11 @@ function GeneratorPanel({
       );
       let freshUser = user;
       if (kind === "video") {
-        freshUser = consumeVideoCredit(user.email);
+        freshUser = await consumeVideoCredit(user.uid);
         onUserChange(freshUser);
       }
-      const creation = addCreation({
+      const creation = await addCreation({
+        userId: user.uid,
         ownerEmail: user.email,
         kind,
         prompt: prompt.trim(),
@@ -1056,7 +1063,7 @@ function GeneratorPanel({
         motion,
         imageUrl,
       });
-      if (kind === "image") bumpImageCount(user.email);
+      if (kind === "image") await bumpImageCount(user.uid);
       setLatest(creation);
       setStatusMsg("");
     } catch (err) {
@@ -1308,19 +1315,41 @@ function GeneratorPanel({
 }
 
 function CreationsGrid({ user }: { user: PublicUser }) {
-  const [items, setItems] = useState<Creation[]>(() => listCreations(user.email));
+  const [items, setItems] = useState<Creation[]>([]);
   const [deleteError, setDeleteError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const refresh = () => setItems(listCreations(user.email));
-
-  const remove = (id: string) => {
+  const refresh = async () => {
     try {
-      deleteCreation(user.email, id);
-      refresh();
+      setItems(await listCreations(user.uid));
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : "Could not load your creations.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user.uid]);
+
+  const remove = async (id: string) => {
+    try {
+      await deleteCreation(user.uid, id);
+      await refresh();
     } catch (err) {
       setDeleteError(err instanceof Error ? err.message : "Could not delete that creation.");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="glass rounded-2xl p-8 text-center text-sm text-[var(--dim)]">
+        Loading your creations…
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -1392,10 +1421,10 @@ function ProfileTab({ user, onUserChange }: { user: PublicUser; onUserChange: (u
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  const saveName = (e: FormEvent) => {
+  const saveName = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      onUserChange(updateDisplayName(user.email, displayName));
+      onUserChange(await updateDisplayName(user.uid, displayName));
       setMsg("Display name updated.");
       setErr("");
     } catch (e2) {
@@ -1441,9 +1470,9 @@ function ProfileTab({ user, onUserChange }: { user: PublicUser; onUserChange: (u
           </button>
         </form>
         <p className="mt-4 rounded-xl border border-[var(--border)] bg-black/30 px-4 py-3 text-xs leading-relaxed text-[var(--dim)]">
-          <strong className="text-white">Local-only account:</strong> this account lives in this
-          browser only. It is not synced to a server or to your other devices, and clearing your
-          browser data deletes it. Download any creations you want to keep.
+          <strong className="text-white">Real account:</strong> your account is saved with
+          Firebase and syncs across your devices — sign in anywhere to see your creations.
+          Download anything you want to keep as a backup.
         </p>
       </div>
       <div className="glass h-fit rounded-2xl p-5">
@@ -1594,17 +1623,31 @@ function AdminDashboard({
   onSignOut: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const [stats, setStats] = useState(() => adminStats());
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof adminStats>> | null>(null);
+  const [statsError, setStatsError] = useState("");
 
   useEffect(() => {
-    setStats(adminStats());
+    let cancelled = false;
+    adminStats()
+      .then((s) => {
+        if (!cancelled) setStats(s);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setStatsError(err instanceof Error ? err.message : "Could not load admin data.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const filtered = stats.users.filter(
-    (u) =>
-      u.email.toLowerCase().includes(query.toLowerCase()) ||
-      u.displayName.toLowerCase().includes(query.toLowerCase()),
-  );
+  const filtered =
+    stats?.users.filter(
+      (u) =>
+        u.email.toLowerCase().includes(query.toLowerCase()) ||
+        u.displayName.toLowerCase().includes(query.toLowerCase()),
+    ) ?? [];
 
   return (
     <div className="min-h-screen">
@@ -1633,10 +1676,20 @@ function AdminDashboard({
       <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="font-display text-2xl font-extrabold">Admin Dashboard</h1>
         <p className="mt-1 text-sm text-[var(--dim)]">
-          Signed in as {user.email} (owner). This dashboard only sees accounts registered in
-          this browser — the local-only version has no server user list.
+          Signed in as {user.email} (owner). This dashboard sees every account and creation
+          across all devices.
         </p>
 
+        {statsError && (
+          <p role="alert" className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            {statsError}
+          </p>
+        )}
+        {!stats && !statsError && (
+          <p className="mt-6 text-sm text-[var(--dim)]">Loading admin data…</p>
+        )}
+        {stats && (
+          <>
         <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             ["Total users", String(stats.totalUsers)],
@@ -1697,13 +1750,16 @@ function AdminDashboard({
             </table>
           </div>
         </div>
+          </>
+        )}
       </main>
     </div>
   );
 }
 
 export default function App() {
-  const [user, setUser] = useState<PublicUser | null>(() => getSession());
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [view, setView] = useState<View>(() => {
     if (typeof window === "undefined") return "landing";
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
@@ -1728,6 +1784,16 @@ export default function App() {
     }
   }, [view]);
 
+  // Firebase Auth session: restores the signed-in user (if any) on load
+  // and keeps the app in sync with sign-in / sign-out.
+  useEffect(() => {
+    const unsubscribe = onAuthChange((u) => {
+      setUser(u);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
   const openStudio = (prompt?: string) => {
     if (prompt) setInitialPrompt(prompt);
     if (user) {
@@ -1744,10 +1810,18 @@ export default function App() {
   };
 
   const handleSignOut = () => {
-    logout();
+    void logout();
     setUser(null);
     setView("landing");
   };
+
+  if (!authReady) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-md items-center justify-center px-4 text-center">
+        <p className="text-sm text-[var(--dim)]">Loading Flow 2.0…</p>
+      </div>
+    );
+  }
 
   return (
     <div>

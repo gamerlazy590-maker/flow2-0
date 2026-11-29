@@ -1,0 +1,60 @@
+// Flow 2.0 — Firestore security rules (project flow-2-0, free Spark plan).
+//
+// DEPLOYMENT: these rules are NOT deployed by the build. Paste this file
+// into the Firebase Console → Firestore Database → Rules, then Publish.
+// Until then the database keeps its default deny-all rules and the app
+// shows "Database rules are being set up — please try again shortly"
+// instead of crashing.
+//
+// MODEL
+// - users/{uid}: one doc per account. A user can create/read/update only
+//   their OWN doc. The admin (gamerlazy590@gmail.com) can read all of them.
+// - creations/{docId}: one doc per generated image/video. A user can
+//   create/read/update/delete only docs whose userId is their own uid.
+//   The admin can read all of them.
+// - Everything else is denied by default (no catch-all rule).
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'gamerlazy590@gmail.com';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      // Create your own account doc; the email must match the signed-in account.
+      allow create: if isOwner(uid)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.dailyVideoCount is int
+        && request.resource.data.lastResetTimestamp is int;
+      // Read / update your own doc.
+      allow get, update: if isOwner(uid);
+      // Admin reads every user doc (admin dashboard). No list for regular users.
+      allow read: if isAdmin();
+    }
+
+    match /creations/{docId} {
+      // Create only your own creations, with the required fields.
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.kind in ['image', 'video']
+        && request.resource.data.imageUrl is string
+        && request.resource.data.prompt is string;
+      // Read / update / delete only your own creations.
+      allow get, list, update, delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+      // Admin reads every creation (admin dashboard).
+      allow read: if isAdmin();
+    }
+  }
+}

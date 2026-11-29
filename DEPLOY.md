@@ -9,9 +9,26 @@ title/meta, Open Graph tags, JSON-LD `SoftwareApplication`, `sitemap.xml`,
 ## What this build is
 
 A plain static site: Vite + React + TypeScript, built with
-`npm run build` into `dist/`. No server, no database, no environment
+`npm run build` into `dist/`. No server of its own, no environment
 variables, no API keys, no proprietary runtime. Only npm-published
-packages.
+packages. Accounts and creation records live in Firebase (Auth +
+Firestore, project `flow-2-0`, free Spark plan) — see `firestore.rules`
+and the "Firebase setup" section below. Image/video generation itself
+still runs entirely in the browser (Pollinations + in-browser camera
+moves).
+
+## Firebase setup (do once, in the Firebase Console)
+
+1. Project `flow-2-0` already exists (free Spark plan, no billing).
+   Email/Password auth is enabled; Firestore `(default)` is in
+   `asia-south1` in production mode.
+2. **Deploy the security rules:** open the Firebase Console →
+   Firestore Database → Rules, paste in the contents of
+   `firestore.rules` from this repo root, and Publish. Until the rules
+   are deployed the database denies everything and the app shows
+   "Database rules are being set up — please try again shortly".
+3. The site owner / admin is decided by email: `gamerlazy590@gmail.com`
+   (see `ADMIN_EMAIL` in `src/lib/firebase.ts` and `firestore.rules`).
 
 ## Deploying to Vercel (free tier)
 
@@ -30,8 +47,11 @@ packages.
 
 - Open https://flow2-0-ochre.vercel.app/ and confirm the title reads
   "Flow 2.0 — Free AI Video & Image Generator".
-- Register the first account — it becomes the site owner (in that browser)
+- Deploy `firestore.rules` in the Firebase Console (see above), then
+  register with `gamerlazy590@gmail.com` — that email is the site owner
   and unlocks `/admin`.
 - Generate one image and one video; confirm the 8-second clip plays and
   downloads as WebM.
+- Sign in from a second browser/device and confirm the account and
+  creations are there (real cross-device sync).
 - Submit `https://flow2-0-ochre.vercel.app/sitemap.xml` in Google Search Console.
