@@ -13,6 +13,7 @@ import {
   logout,
   onAuthChange,
   register,
+  signInWithGoogle,
   updateDisplayName,
   DAILY_VIDEO_LIMIT,
   VIDEO_DURATION_SECONDS,
@@ -239,7 +240,6 @@ function AuthModal({
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [googleNote, setGoogleNote] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -251,6 +251,18 @@ function AuthModal({
           ? await register(email, password, displayName)
           : await login(email, password);
       onAuthed(user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const googleSignIn = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      onAuthed(await signInWithGoogle());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -340,21 +352,16 @@ function AuthModal({
       </div>
       <button
         type="button"
-        onClick={() => setGoogleNote(true)}
+        onClick={googleSignIn}
+        disabled={busy}
         aria-label="Continue with Google"
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white/5 py-3 font-semibold hover:bg-white/10"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white/5 py-3 font-semibold hover:bg-white/10 disabled:opacity-60"
       >
         <span aria-hidden="true" className="font-display text-base font-bold">
           <span className="text-[#4285F4]">G</span>
         </span>
-        Continue with Google
+        {busy ? "Please wait…" : "Continue with Google"}
       </button>
-      {googleNote && (
-        <p className="mt-3 rounded-lg border border-[var(--border)] bg-black/30 px-3 py-2 text-sm text-[var(--dim)]">
-          Google sign-in isn't enabled — your free email account takes ten seconds and works
-          on any device.
-        </p>
-      )}
       <p className="mt-4 text-center text-xs text-[var(--dim)]">
         Your account is stored securely with Firebase Authentication (Google) and syncs
         across your devices — your password is never stored in plain text. The site owner

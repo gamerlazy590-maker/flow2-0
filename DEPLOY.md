@@ -27,7 +27,15 @@ moves).
    `firestore.rules` from this repo root, and Publish. Until the rules
    are deployed the database denies everything and the app shows
    "Database rules are being set up — please try again shortly".
-3. The site owner / admin is decided by email: `gamerlazy590@gmail.com`
+3. **Enable Google sign-in:** open the Firebase Console →
+   Authentication → Sign-in method, enable the **Google** provider
+   (Email/Password stays enabled too). Then go to Authentication →
+   Settings → Authorized domains and add **flow2-0-ochre.vercel.app**
+   (Firebase only authorizes its own domains by default — without this
+   the Google pop-up fails with an "unauthorized domain" error). The
+   app code already wires the "Continue with Google" button to
+   `signInWithPopup` (see `signInWithGoogle` in `src/lib/store.ts`).
+4. The site owner / admin is decided by email: `gamerlazy590@gmail.com`
    (see `ADMIN_EMAIL` in `src/lib/firebase.ts` and `firestore.rules`).
 
 ## Deploying to Vercel (free tier)

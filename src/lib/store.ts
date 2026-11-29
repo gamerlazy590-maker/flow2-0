@@ -15,9 +15,11 @@
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
+  GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updatePassword,
   type User as FirebaseUser,
@@ -134,6 +136,22 @@ function friendlyAuthError(err: unknown): Error {
       return new Error("Wrong password. Try again.");
     case "auth/too-many-requests":
       return new Error("Too many attempts — please wait a little and try again.");
+    case "auth/account-exists-with-different-credential":
+      return new Error(
+        "An account with this email already exists using email sign-in. Sign in with your email and password instead.",
+      );
+    case "auth/popup-closed-by-user":
+      return new Error("The Google sign-in window was closed before finishing. Try again.");
+    case "auth/popup-blocked":
+      return new Error("Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.");
+    case "auth/cancelled-popup-request":
+      return new Error("Google sign-in was interrupted. Try again.");
+    case "auth/unauthorized-domain":
+      return new Error(
+        "This site's domain is not authorized for Google sign-in yet — the site owner needs to add it in Firebase Authentication settings.",
+      );
+    case "auth/operation-not-supported-in-this-environment":
+      return new Error("Google sign-in is not supported in this browser. Try a different browser.");
     case "auth/network-request-failed":
       return new Error("Network error — check your connection and try again.");
     case "auth/requires-recent-login":
@@ -192,7 +210,9 @@ async function loadPublicUser(uid: string, fbUser: FirebaseUser): Promise<Public
       const fresh: UserDoc = {
         email: (fbUser.email ?? "").toLowerCase(),
         displayName:
-          (fbUser.email ?? "").split("@")[0] || "Creator",
+          fbUser.displayName?.trim() ||
+          (fbUser.email ?? "").split("@")[0] ||
+          "Creator",
         createdAt: new Date().toISOString(),
         isAdmin: (fbUser.email ?? "").toLowerCase() === ADMIN_EMAIL,
         dailyVideoCount: 0,
@@ -275,6 +295,25 @@ export async function login(email: string, password: string): Promise<PublicUser
   const cleanEmail = validateEmail(email);
   try {
     const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+    return await loadPublicUser(cred.user.uid, cred.user);
+  } catch (err) {
+    throw friendlyAuthError(err);
+  }
+}
+
+/**
+ * Sign in with a Google account (signInWithPopup). Requires the Google
+ * provider to be enabled in Firebase Console → Authentication → Sign-in
+ * method, and the site domain (flow2-0-ochre.vercel.app) to be listed in
+ * Authentication → Settings → Authorized domains. The Firestore user doc
+ * is created lazily by loadPublicUser on first Google sign-in, exactly
+ * like the email flow (displayName from the Google profile, isAdmin only
+ * for the owner email).
+ */
+export async function signInWithGoogle(): Promise<PublicUser> {
+  try {
+    const provider = new GoogleAuthProvider();
+    const cred = await signInWithPopup(auth, provider);
     return await loadPublicUser(cred.user.uid, cred.user);
   } catch (err) {
     throw friendlyAuthError(err);
