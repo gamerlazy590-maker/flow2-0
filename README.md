@@ -26,8 +26,10 @@ Canonical deployment: **https://flow2-0-ochre.vercel.app**
   exported as **WebM** via MediaRecorder. This is an image-based camera
   move, **not real AI motion** — real AI motion video needs a paid
   text-to-video API, which this free build does not include. WebM plays in
-  every modern browser and converts to MP4 in any free video editor. MP4
-  export was deliberately not faked with an unreliable ffmpeg.wasm bundle.
+  every modern browser. A **Download MP4** button converts the same clip
+  to H.264 MP4 in the browser with ffmpeg.wasm (single-threaded core,
+  loaded lazily from a CDN only when first used) — MP4 plays on iPhone,
+  WhatsApp and most editors.
 - **Accounts & credits:** stored **only in your browser's localStorage**.
   Passwords are salted PBKDF2-SHA256 hashes (WebCrypto, 100,000 iterations)
   — never plain text, never sent to a server, because there is no server.
@@ -97,7 +99,7 @@ later updates, plain `git push` is enough.)
 - **Register the first account** — it automatically becomes the site owner
   and unlocks the `/admin` dashboard (in that browser).
 - Try a text-to-image generation, then a text-to-video generation, and
-  confirm the 8-second clip plays and downloads as WebM.
+  confirm the 8-second clip plays and downloads as WebM or MP4.
 - Submit `https://flow2-0-ochre.vercel.app/sitemap.xml` in
   [Google Search Console](https://search.google.com/search-console) so the
   site gets indexed.
@@ -127,8 +129,11 @@ npm run preview        # serve the production build locally
   from the visitor's browser. If it is down, generation fails with a clear
   error — nothing is charged, and no credits are consumed for images.
 - **Video export doesn't work:** WebM export needs `MediaRecorder` and
-  `canvas.captureStream` (all modern Chrome/Edge/Firefox/Safari). The clip
-  still plays in the preview even when export is unsupported.
+  `canvas.captureStream` (all modern Chrome/Edge/Firefox/Safari). MP4
+  download additionally needs the ffmpeg.wasm core to load from its CDN —
+  if that fails (e.g. offline), the MP4 button says so plainly and WebM
+  download still works. The clip still plays in the preview even when
+  export is unsupported.
 - **"My account is gone":** accounts live in browser localStorage only.
   A different browser, device, or cleared data means a fresh start — this
   is by design in this free, serverless version.

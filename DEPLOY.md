@@ -59,7 +59,7 @@ moves).
   register with `gamerlazy590@gmail.com` — that email is the site owner
   and unlocks `/admin`.
 - Generate one image and one video; confirm the 8-second clip plays and
-  downloads as WebM.
+  downloads as WebM and as MP4.
 - Sign in from a second browser/device and confirm the account and
   creations are there (real cross-device sync).
 - Submit `https://flow2-0-ochre.vercel.app/sitemap.xml` in Google Search Console.

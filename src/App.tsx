@@ -141,11 +141,11 @@ const FAQS = [
   },
   {
     q: "Does Flow 2.0 support image to video and scene extension?",
-    a: "Every video starts from an AI-generated cinematic keyframe — the image to video AI step happens automatically: pick a camera move (zoom in, zoom out, pan left, pan right) and Flow animates that frame into a real 8-second video clip, downloadable as WebM. For an AI scene extension video generator workflow, generate a matching follow-up scene with the same prompt tail and style preset, then chain the clips in your editor — each new scene extends the world of the last.",
+    a: "Every video starts from an AI-generated cinematic keyframe — the image to video AI step happens automatically: pick a camera move (zoom in, zoom out, pan left, pan right) and Flow animates that frame into a real 8-second video clip, downloadable as WebM or MP4. For an AI scene extension video generator workflow, generate a matching follow-up scene with the same prompt tail and style preset, then chain the clips in your editor — each new scene extends the world of the last.",
   },
   {
     q: "Is there a watermark on downloads?",
-    a: "No. Flow 2.0 is a free AI video generator without watermark — images download at full resolution and videos download as clean WebM clips, ready to publish. Flow 2.0 adds no watermark of its own.",
+    a: "No. Flow 2.0 is a free AI video generator without watermark — images download at full resolution and videos download as clean WebM or MP4 clips, ready to publish. Flow 2.0 adds no watermark of its own.",
   },
   {
     q: "Can I make videos for YouTube, ads, anime, and stories?",
@@ -153,7 +153,7 @@ const FAQS = [
   },
   {
     q: "Can I download my creations?",
-    a: "Yes. Images download as full-resolution files, and videos download as 8-second WebM clips from My Creations. Your library is saved to your account and follows you to any device you sign in on — download anything you want to keep as a backup.",
+    a: "Yes. Images download as full-resolution files, and videos download as 8-second WebM or MP4 clips from My Creations. Your library is saved to your account and follows you to any device you sign in on — download anything you want to keep as a backup.",
   },
   {
     q: "Where are my account and creations stored?",
@@ -566,7 +566,7 @@ function Landing({
               Flow 2.0 is a free AI filmmaking tool that turns a single sentence into an
               8-second cinematic camera move over one AI-generated keyframe — plus
               gallery-grade images. Honest and simple: the video is a camera move over a still
-              AI image, exported as WebM — not real AI motion. Type it, pick a style, hit
+              AI image, exported as WebM or MP4 — not real AI motion. Type it, pick a style, hit
               Generate — no credit card, no watermark, no catch.
             </p>
 
@@ -668,7 +668,7 @@ function Landing({
               </p>
               <p className="mt-3 rounded-xl border border-[var(--border)] bg-black/30 px-4 py-3 text-sm leading-relaxed text-[var(--dim)]">
                 <strong className="text-white">Honest note:</strong> videos on Flow 2.0 are
-                8-second camera moves over one AI-generated keyframe, exported as WebM — not real
+                8-second camera moves over one AI-generated keyframe, exported as WebM or MP4 — not real
                 AI motion. Real AI motion video needs a paid API, and this free version does not
                 include one. Your account and creations are saved to your account with Firebase
                 and follow you across devices (see the FAQ) — generation itself still runs in
@@ -1071,7 +1071,7 @@ function GeneratorPanel({
         </h2>
         <p className="mt-1 text-sm text-[var(--dim)]">
           {kind === "video"
-            ? `Videos are unlimited and free. You get a real ${VIDEO_DURATION_SECONDS}-second video clip: your AI keyframe animated with your chosen camera move, downloadable as WebM.`
+            ? `Videos are unlimited and free. You get a real ${VIDEO_DURATION_SECONDS}-second video clip: your AI keyframe animated with your chosen camera move, downloadable as WebM or MP4.`
             : "Images are free too — the free image service allows 1 image every 45 seconds, so Flow waits briefly between generations."}
         </p>
 
@@ -1224,7 +1224,7 @@ function GeneratorPanel({
         <p className="mt-4 text-xs leading-relaxed text-[var(--dim)]">
           How video works here: Flow 2.0 generates a cinematic AI keyframe for your prompt, then
           animates it in your browser into a real {VIDEO_DURATION_SECONDS}-second video clip with
-          your chosen camera move — playable and downloadable as WebM. It is an image-based
+          your chosen camera move — playable and downloadable as WebM or MP4. It is an image-based
           camera move, not real AI motion: a paid text-to-video API would be needed for true
           motion, and this free version does not include one.
         </p>
@@ -1360,7 +1360,7 @@ function CreationsGrid({ user }: { user: PublicUser }) {
             <div className="p-4">
               <p className="text-sm text-[var(--dim)]">“{c.prompt}”</p>
               <p className="mt-1 text-xs text-[var(--dim)]">
-                {c.kind === "video" ? "🎬 Video · 8s WebM" : "🖼️ Image"} · {c.stylePreset} ·{" "}
+                {c.kind === "video" ? "🎬 Video · 8s" : "🖼️ Image"} · {c.stylePreset} ·{" "}
                 {c.aspectRatio} · {formatDate(c.createdAt)}
               </p>
               <div className="mt-3 flex gap-2">
@@ -1564,7 +1564,7 @@ function Studio({
             </div>
           </div>
           <p className="mt-3 px-2 text-xs leading-relaxed text-[var(--dim)]">
-            Videos are 8-second camera moves over an AI keyframe, exported as WebM. Images are
+            Videos are 8-second camera moves over an AI keyframe, exported as WebM or MP4. Images are
             unlimited and free (1 every 45 seconds).
           </p>
         </nav>
