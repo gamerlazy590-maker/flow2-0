@@ -113,7 +113,7 @@ const SHOWCASE: {
 const FAQS = [
   {
     q: "What is Flow 2.0?",
-    a: "Flow 2.0 is a free AI video generator and image creator that runs entirely in your browser at flow2-0-ochre.vercel.app. Type a prompt and Flow turns it into an 8-second video clip (unlimited and free) or an HD image (free — 1 image per 45 seconds on the free image tier, with no total cap). It is an independent app — a free alternative in the same category as Google Flow, Veo, Sora, Runway, and Kling, without their subscriptions or watermarks. Honest note: videos here are cinematic camera moves over one AI-generated keyframe, not real AI motion — real AI motion video needs a paid API, and this free version does not include one.",
+    a: "Flow 2.0 is a free AI video generator and image creator that runs entirely in your browser at flow2-0-ochre.vercel.app. Type a prompt and Flow turns it into an 8-second video clip (unlimited and free) or an HD image (free — 1 image per 45 seconds on the free image tier, with no total cap). It is an independent app — a free alternative in the same category as Google Flow, Veo, Sora, Runway, and Kling, without their subscriptions. Honest note: videos here are cinematic camera moves over one AI-generated keyframe, not real AI motion — real AI motion video needs a paid API, and this free version does not include one. Honest note 2: free images from the image service may carry a small provider watermark in the corner — Flow 2.0 adds no watermark of its own.",
   },
   {
     q: "Is Flow 2.0 really free?",
@@ -129,7 +129,7 @@ const FAQS = [
   },
   {
     q: "Is Flow 2.0 a good Google Flow AI alternative — and how does it compare to Veo, Sora, Runway, and Kling?",
-    a: "Flow 2.0 is an independent, free alternative — it is not Google Flow, Veo, Sora, Runway, or Kling, and it isn't affiliated with them. People searching for a Google Flow AI alternative free, a way to use a Google Veo video generator online without a subscription, a Sora AI free alternative, a Runway Gen-3 alternative free, or a Kling AI free alternative online usually want the same things: text to cinematic video, no watermark, and no credit card. That's exactly the gap Flow 2.0 fills — unlimited free videos and unlimited images (1 every 45 seconds), right in the browser.",
+    a: "Flow 2.0 is an independent, free alternative — it is not Google Flow, Veo, Sora, Runway, or Kling, and it isn't affiliated with them. People searching for a Google Flow AI alternative free, a way to use a Google Veo video generator online without a subscription, a Sora AI free alternative, a Runway Gen-3 alternative free, or a Kling AI free alternative online usually want the same things: text to cinematic video, free images, and no credit card. That's exactly the gap Flow 2.0 fills — unlimited free videos and unlimited images (1 every 45 seconds), right in the browser. One honest note: free images may carry a small provider watermark in the corner.",
   },
   {
     q: "How do I make AI movies with a consistent face and characters?",
@@ -145,7 +145,7 @@ const FAQS = [
   },
   {
     q: "Is there a watermark on downloads?",
-    a: "No. Flow 2.0 is a free AI video generator without watermark — images download at full resolution and videos download as clean WebM or MP4 clips, ready to publish. Flow 2.0 adds no watermark of its own.",
+    a: "Yes, a small one. Free images from the image service carry a small provider watermark in the corner, and videos made from those images carry it too. Flow 2.0 adds no watermark of its own — images download at full resolution and videos download as WebM or MP4 clips, ready to publish.",
   },
   {
     q: "Can I make videos for YouTube, ads, anime, and stories?",
@@ -567,7 +567,8 @@ function Landing({
               8-second cinematic camera move over one AI-generated keyframe — plus
               gallery-grade images. Honest and simple: the video is a camera move over a still
               AI image, exported as WebM or MP4 — not real AI motion. Type it, pick a style, hit
-              Generate — no credit card, no watermark, no catch.
+              Generate — no credit card, no catch. Free images may carry a small
+              provider watermark.
             </p>
 
             <div className="glass grad-border rise-in mx-auto mt-8 max-w-2xl rounded-2xl p-3 text-left shadow-2xl">
@@ -647,7 +648,8 @@ function Landing({
                 like zooms and pans — or a high-resolution image in styles from photorealistic to
                 anime. Every account gets <strong className="text-white">unlimited videos</strong>{" "}
                 and <strong className="text-white">unlimited images</strong> (1 every 45
-                seconds), with no credit card and no watermark.
+                seconds), with no credit card. Free images may carry a small provider
+                watermark.
               </p>
               <p className="mt-3 leading-relaxed text-[var(--dim)]">
                 Creators use Flow as their everyday AI filmmaking tool: storyboarding scenes with
@@ -800,7 +802,7 @@ function Landing({
             Flow 2.0 is an independent app — not Google Flow, Veo, Sora, Runway, or Kling, and not
             affiliated with any of them. It's built for the moment those tools ask for a
             subscription: a genuinely free AI video generator with camera control, consistent
-            character prompting, and no watermark.
+            character prompting. Free images may carry a small provider watermark.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
@@ -858,7 +860,7 @@ function Landing({
                     ["Price", "Free — $0, no paid tier", "Requires a paid Google AI subscription"],
                     ["Free videos", "Unlimited, free", "Bound to subscription credits"],
                     ["Images", "Unlimited HD image generation", "Focused on video workflows"],
-                    ["Watermark", "None — clean downloads", "Varies by plan and output"],
+                    ["Watermark", "Small provider watermark on free images", "Varies by plan and output"],
                     ["Credit card", "Never asked for one", "Required for the subscription"],
                     ["Camera control", "Zoom in/out and pan moves on every clip", "Advanced camera controls"],
                     ["Where it runs", "Any browser, instantly", "Google account + supported regions"],
@@ -1822,6 +1824,22 @@ export default function App() {
       )}
       {view === "admin" && user && user.isAdmin && (
         <AdminDashboard user={user} onBack={() => setView("studio")} onSignOut={handleSignOut} />
+      )}
+      {view === "admin" && user && !user.isAdmin && (
+        <div className="mx-auto max-w-md px-4 py-24 text-center">
+          <Logo size={48} />
+          <h1 className="font-display mt-4 text-2xl font-bold">Admin access only</h1>
+          <p className="mt-2 text-sm text-[var(--dim)]">
+            This page is for the site owner. Your account does not have admin access.
+          </p>
+          <button
+            type="button"
+            onClick={() => setView("studio")}
+            className="grad-bg btn-glow mt-6 rounded-xl px-6 py-3 font-display font-bold text-white"
+          >
+            Back to Studio
+          </button>
+        </div>
       )}
       {(view === "studio" || view === "admin") && !user && (
         <div className="mx-auto max-w-md px-4 py-24 text-center">
