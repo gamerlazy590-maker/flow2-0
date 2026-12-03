@@ -924,6 +924,7 @@ function Landing({
               <li><a className="py-1 hover:text-white" href="#features">Features</a></li>
               <li><a className="py-1 hover:text-white" href="#alternatives">Flow vs Google Flow &amp; alternatives</a></li>
               <li><a className="py-1 hover:text-white" href="#faq">FAQ</a></li>
+              <li><a className="py-1 hover:text-white" href="/studio">Creation Studio — free AI video &amp; image generator</a></li>
             </ul>
           </nav>
           <nav aria-label="Legal and support" className="text-sm">

@@ -1,19 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <title>Flow 2.0 — Free AI Video &amp; Image Generator | Unlimited Free Videos, Unlimited Images</title>
+    <meta name="theme-color" content="#0A0A0F" />
+    <title>Flow 2.0 — Free AI Video Generator &amp; AI Image Generator</title>
     <meta
       name="description"
-      content="Flow 2.0 is the free AI video generator and AI filmmaking tool: turn text to cinematic video (unlimited free videos) and create unlimited HD images from a single prompt. No credit card. Free images may carry a small provider watermark."
+      content="Flow 2.0 is a free AI video generator and text-to-image AI: unlimited 8-second videos and unlimited HD images from one prompt, no credit card. A free alternative to Veo, Sora, Runway and Kling."
     />
     <meta
       name="keywords"
       content="AI video generator, text to video AI, AI filmmaking tool, image to video AI, free AI video maker, AI video generator with consistent characters, AI filmmaking tool with camera control, text to cinematic video AI free, AI scene extension video generator, AI video storyboard creator online, how to make AI movies with consistent face, free AI video generator without watermark, AI video maker for YouTube storytelling, Google Flow AI alternative free, Google Veo video generator online, Sora AI free alternative, Runway Gen-3 alternative free, Kling AI free alternative online, AI anime video generator, AI story video maker, AI commercial ad generator, free AI image generator, text to image AI, Flow 2.0"
     />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+    <link rel="preconnect" href="https://image.pollinations.ai" crossorigin />
+    <link rel="dns-prefetch" href="https://image.pollinations.ai" />
     <meta name="google-site-verification" content="4aZfAS33PP-vAEnZs0ZVWMxAqMdzUWpKLN-7chf6wf8" />
     <!-- Google tag (gtag.js) — Google Analytics 4, Measurement ID G-H9MNS9HW5R -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-H9MNS9HW5R"></script>
@@ -34,33 +38,134 @@
       content="Turn one sentence into cinematic AI video and HD images. Unlimited free videos, unlimited images, no credit card required."
     />
     <meta property="og:url" content="https://flow2-0-ochre.vercel.app/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://flow2-0-ochre.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Flow 2.0 example output: a neon cyberpunk street in the rain, generated from a text prompt" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Flow 2.0 — Free AI Video & Image Generator" />
     <meta
       name="twitter:description"
       content="Unlimited free AI videos + unlimited HD images. Free forever, no credit card required."
     />
+    <meta name="twitter:image" content="https://flow2-0-ochre.vercel.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Flow 2.0 example output: a neon cyberpunk street in the rain, generated from a text prompt" />
     <!-- Favicon: the original Flow 2.0 flowing-ribbon mark (inline SVG file) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Structured data: SoftwareApplication -->
+    <!-- Structured data: WebSite, Organization, SoftwareApplication, FAQPage -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Flow 2.0",
-        "alternateName": ["Flow", "Flow 2.0 AI Video Generator", "Flow AI Video & Image Generator"],
-        "url": "https://flow2-0-ochre.vercel.app/",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web",
-        "description": "Free AI video and image generator. Create stunning AI videos (unlimited, free) and unlimited HD images from a text prompt. No credit card required.",
-        "keywords": "AI video generator, text to video AI, AI filmmaking tool, image to video AI, free AI video maker, text to cinematic video AI free, free AI video generator without watermark, AI video maker for YouTube storytelling, Google Flow AI alternative free, Sora AI free alternative, Runway Gen-3 alternative free, Kling AI free alternative online, AI anime video generator, AI story video maker, AI commercial ad generator",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "featureList": "Text-to-Video AI, Text-to-Image AI, AI filmmaking tool with camera control (zoom and pan), Unlimited free videos, Unlimited HD images, Cinematic / Anime / 3D Render / Realistic style presets, Aspect ratio control, Small provider watermark on free images"
-      }
+{
+      "@context": "https://schema.org",
+      "@graph": [
+            {
+                  "@type": "WebSite",
+                  "@id": "https://flow2-0-ochre.vercel.app/#website",
+                  "url": "https://flow2-0-ochre.vercel.app/",
+                  "name": "Flow 2.0",
+                  "inLanguage": "en-US",
+                  "publisher": {
+                        "@id": "https://flow2-0-ochre.vercel.app/#organization"
+                  }
+            },
+            {
+                  "@type": "Organization",
+                  "@id": "https://flow2-0-ochre.vercel.app/#organization",
+                  "name": "Flow 2.0",
+                  "url": "https://flow2-0-ochre.vercel.app/",
+                  "logo": "https://flow2-0-ochre.vercel.app/favicon.svg"
+            },
+            {
+                  "@type": "SoftwareApplication",
+                  "@id": "https://flow2-0-ochre.vercel.app/#app",
+                  "name": "Flow 2.0",
+                  "alternateName": [
+                        "Flow 2.0 AI Video Generator",
+                        "Flow AI Video & Image Generator"
+                  ],
+                  "url": "https://flow2-0-ochre.vercel.app/",
+                  "image": "https://flow2-0-ochre.vercel.app/og-image.jpg",
+                  "applicationCategory": "MultimediaApplication",
+                  "operatingSystem": "Web",
+                  "inLanguage": "en-US",
+                  "description": "Free AI video and image generator. Create 8-second AI videos (unlimited, free) and unlimited HD images from a text prompt. No credit card required. Videos are cinematic camera moves over one AI-generated keyframe.",
+                  "keywords": "AI video generator, text to video AI, AI filmmaking tool, image to video AI, free AI video maker, text to cinematic video AI free, free AI video generator without watermark, AI video maker for YouTube storytelling, Google Flow AI alternative free, Sora AI free alternative, Runway Gen-3 alternative free, Kling AI free alternative online, AI anime video generator, AI story video maker, AI commercial ad generator",
+                  "offers": {
+                        "@type": "Offer",
+                        "price": "0",
+                        "priceCurrency": "USD"
+                  },
+                  "featureList": "Text-to-Video AI, Text-to-Image AI, AI filmmaking tool with camera control (zoom and pan), Unlimited free videos, Unlimited HD images, Cinematic / Anime / 3D Render / Realistic style presets, Aspect ratio control, Small provider watermark on free images",
+                  "publisher": {
+                        "@id": "https://flow2-0-ochre.vercel.app/#organization"
+                  }
+            },
+            {
+                  "@type": "FAQPage",
+                  "@id": "https://flow2-0-ochre.vercel.app/#faq",
+                  "mainEntity": [
+                        {
+                              "@type": "Question",
+                              "name": "What is Flow 2.0?",
+                              "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Flow 2.0 is a free AI video generator and image creator that runs entirely in your browser at flow2-0-ochre.vercel.app. Type a prompt and Flow turns it into an 8-second video clip (unlimited and free) or an HD image (free — 1 image per 45 seconds on the free image tier, with no total cap). It is an independent app — a free alternative in the same category as Google Flow, Veo, Sora, Runway, and Kling, without their subscriptions. Honest note: videos here are cinematic camera moves over one AI-generated keyframe, not real AI motion — real AI motion video needs a paid API, and this free version does not include one. Honest note 2: free images from the image service may carry a small provider watermark in the corner — Flow 2.0 adds no watermark of its own."
+                              }
+                        },
+                        {
+                              "@type": "Question",
+                              "name": "Is Flow 2.0 really free?",
+                              "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Yes. Every account gets unlimited AI video generations and unlimited AI image generations, forever — no total cap on either. One honest limit: the free image service allows 1 image every 45 seconds, so Flow 2.0 waits briefly between generations and retries automatically if the limit is hit, instead of showing you a broken result. There is no paid tier and we never ask for a credit card — it's a free AI video maker in the truest sense."
+                              }
+                        },
+                        {
+                              "@type": "Question",
+                              "name": "Are video generations really unlimited?",
+                              "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Yes. There is no daily cap on videos — generate as many 8-second clips as you like. The only wait is the free image service's limit of 1 image every 45 seconds: every video starts from one AI-generated keyframe, so back-to-back generations wait briefly and Flow retries automatically if the limit is hit."
+                              }
+                        },
+                        {
+                              "@type": "Question",
+                              "name": "Is there a watermark on downloads?",
+                              "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Yes, a small one. Free images from the image service carry a small provider watermark in the corner, and videos made from those images carry it too. Flow 2.0 adds no watermark of its own — images download at full resolution and videos download as WebM or MP4 clips, ready to publish."
+                              }
+                        },
+                        {
+                              "@type": "Question",
+                              "name": "Can I download my creations?",
+                              "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Yes. Images download as full-resolution files, and videos download as 8-second WebM or MP4 clips from My Creations. Your library is saved to your account and follows you to any device you sign in on — download anything you want to keep as a backup."
+                              }
+                        },
+                        {
+                              "@type": "Question",
+                              "name": "Do I need an account to browse the showcase?",
+                              "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "No — the landing page and showcase are public. You only need a free account to generate and save your own creations."
+                              }
+                        }
+                  ]
+            }
+      ]
+}
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Flow 2.0 — Free AI Video Generator &amp; AI Image Generator</h1>
+      <p>Flow 2.0 turns one text prompt into unlimited free 8-second AI videos and unlimited HD images. No credit card required. Please enable JavaScript to use the Creation Studio.</p>
+      <p><a href="/studio">Open the Studio</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a></p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
