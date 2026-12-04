@@ -35,11 +35,11 @@ export const RATIO_DIMS: Record<AspectRatio, { width: number; height: number }> 
 };
 
 /** Free tier: 1 image per 45 s. We wait 50 s to stay safely under it. */
-export const IMAGE_COOLDOWN_MS = 50_000;
-export const IMAGE_COOLDOWN_SECONDS = 50;
+export const IMAGE_COOLDOWN_MS = 46_000;
+export const IMAGE_COOLDOWN_SECONDS = 46;
 /** First try + 2 retries. */
 export const MAX_IMAGE_ATTEMPTS = 3;
-export const RETRY_WAIT_MS = 50_000;
+export const RETRY_WAIT_MS = 46_000;
 
 const COOLDOWN_KEY = "flow2.lastImageRequest.v1";
 
@@ -96,7 +96,7 @@ export function pollinationsUrl(opts: {
     width: String(width),
     height: String(height),
     seed: String(seed),
-    model: "flux",
+    model: "turbo",
     nologo: "true",
   });
   return `https://image.pollinations.ai/prompt/${encodeURIComponent(full)}?${params.toString()}`;
@@ -202,6 +202,7 @@ export async function generateImage(
   }
   let lastError: Error | null = null;
   for (let attempt = 1; attempt <= MAX_IMAGE_ATTEMPTS; attempt++) {
+    const attemptStartedAt = Date.now();
     markImageRequest();
     const url = pollinationsUrl(opts);
     try {
@@ -235,12 +236,13 @@ export async function generateImage(
         const rateLimited =
           lastError instanceof RateLimitError ||
           /did not return an image|returned an error/i.test(lastError.message);
+        const retryWaitMs = Math.max(5_000, RETRY_WAIT_MS - (Date.now() - attemptStartedAt));
         onStatus?.(
           rateLimited
-            ? `Free limit reached — waiting ${RETRY_WAIT_MS / 1000} seconds, then retrying (try ${attempt + 1} of ${MAX_IMAGE_ATTEMPTS})…`
-            : `The image generator didn't respond — retrying in ${RETRY_WAIT_MS / 1000} seconds (try ${attempt + 1} of ${MAX_IMAGE_ATTEMPTS})…`,
+            ? `Free limit reached — waiting ${Math.ceil(retryWaitMs / 1000)} seconds, then retrying (try ${attempt + 1} of ${MAX_IMAGE_ATTEMPTS})…`
+            : `The image generator didn't respond — retrying in ${Math.ceil(retryWaitMs / 1000)} seconds (try ${attempt + 1} of ${MAX_IMAGE_ATTEMPTS})…`,
         );
-        await sleep(RETRY_WAIT_MS);
+        await sleep(retryWaitMs);
       }
     }
   }
