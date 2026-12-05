@@ -1,4 +1,4 @@
-// Flow 2.0 — make /studio, /admin, /terms and /privacy load as real
+// Flow 2.0 — make app, legal, and SEO landing routes load as real
 // static pages, each with its own SEO meta (title/description/canonical/
 // robots) instead of inheriting the homepage's.
 //
@@ -20,6 +20,9 @@ if (!existsSync(src)) {
   process.exit(1);
 }
 const base = readFileSync(src, "utf8");
+const seoData = JSON.parse(
+  readFileSync(join(root, "src", "seo-pages.json"), "utf8"),
+);
 const SITE = "https://flow2-0-ochre.vercel.app";
 const ROUTES = {
   studio: {
@@ -45,14 +48,90 @@ const ROUTES = {
       "Privacy Policy for Flow 2.0, the free AI video and image generator: what account and creation data is stored, Firebase storage, and analytics.",
     robots: "index, follow, max-image-preview:large, max-snippet:-1",
   },
+  ...Object.fromEntries(
+    seoData.pages.map((page) => [
+      page.slug,
+      {
+        title: page.title,
+        description: page.metaDescription,
+        keywords: page.keywords,
+        robots: "index, follow, max-image-preview:large, max-snippet:-1",
+        page,
+      },
+    ]),
+  ),
 };
+
+const escapeHtml = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+function replaceStructuredData(html, route, meta, url) {
+  return html.replace(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    (_match, json) => {
+      const data = JSON.parse(json);
+      const graph = (data["@graph"] || []).filter(
+        (entity) => entity["@type"] !== "FAQPage",
+      );
+      if (meta.page) {
+        graph.push({
+          "@type": "WebPage",
+          "@id": `${url}#webpage`,
+          url,
+          name: meta.title,
+          description: meta.description,
+          inLanguage: "en-US",
+          isPartOf: { "@id": `${SITE}/#website` },
+          about: { "@id": `${SITE}/#app` },
+        });
+        graph.push({
+          "@type": "FAQPage",
+          "@id": `${url}#faq`,
+          mainEntity: meta.page.faq.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          })),
+        });
+      }
+      const next = JSON.stringify({ ...data, "@graph": graph }, null, 2).replaceAll(
+        "</script",
+        "<\\/script",
+      );
+      return `<script type="application/ld+json">\n${next}\n    </script>`;
+    },
+  );
+}
+
+function replaceNoscript(html, meta) {
+  if (!meta.page) return html;
+  const related = seoData.pages
+    .filter((page) => page.slug !== meta.page.slug)
+    .map(
+      (page) =>
+        `<a href="/${page.slug}">${escapeHtml(page.navLabel)}</a>`,
+    )
+    .join(" · ");
+  const fallback = `<noscript>
+      <h1>${escapeHtml(meta.page.h1)}</h1>
+      <p>${escapeHtml(meta.page.intro)}</p>
+      <p><a href="/studio">${escapeHtml(meta.page.cta)}</a> · <a href="/">Flow 2.0 home</a> · ${related}</p>
+      <p>Free account and sign-in required before generation. Please enable JavaScript to use the Creation Studio.</p>
+    </noscript>`;
+  return html.replace(/<noscript>[\s\S]*?<\/noscript>/, fallback);
+}
+
 for (const [route, meta] of Object.entries(ROUTES)) {
   const url = `${SITE}/${route}`;
   let html = base
-    .replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`)
+    .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(meta.title)}</title>`)
     .replace(
       /(<meta\s+name="description"\s+content=")[^"]*(")/,
-      `$1${meta.description}$2`,
+      `$1${escapeHtml(meta.description)}$2`,
     )
     .replace(
       /<meta name="robots" content="[^"]*" \/>/,
@@ -64,11 +143,11 @@ for (const [route, meta] of Object.entries(ROUTES)) {
     )
     .replace(
       /<meta property="og:title" content="[^"]*" \/>/,
-      `<meta property="og:title" content="${meta.title}" />`,
+      `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     )
     .replace(
       /(<meta\s+property="og:description"\s+content=")[^"]*(")/,
-      `$1${meta.description}$2`,
+      `$1${escapeHtml(meta.description)}$2`,
     )
     .replace(
       /<meta property="og:url" content="[^"]*" \/>/,
@@ -76,8 +155,20 @@ for (const [route, meta] of Object.entries(ROUTES)) {
     )
     .replace(
       /<meta name="twitter:title" content="[^"]*" \/>/,
-      `<meta name="twitter:title" content="${meta.title}" />`,
+      `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
+    )
+    .replace(
+      /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/,
+      `$1${escapeHtml(meta.description)}$2`,
     );
+  if (meta.keywords) {
+    html = html.replace(
+      /(<meta\s+name="keywords"\s+content=")[^"]*(")/,
+      `$1${escapeHtml(meta.keywords)}$2`,
+    );
+  }
+  html = replaceStructuredData(html, route, meta, url);
+  html = replaceNoscript(html, meta);
   const dir = join(root, "dist", route);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), html);

@@ -1,0 +1,187 @@
+{
+    "pages": [
+        {
+            "cta": "Create a free AI video",
+            "eyebrow": "TEXT TO VIDEO ONLINE",
+            "faq": [
+                {
+                    "a": "Yes. Flow 2.0 offers unlimited 8-second videos with a free account and does not ask for a credit card. You must sign in before generating.",
+                    "q": "Is the Flow 2.0 AI video generator really free?"
+                },
+                {
+                    "a": "Each Flow 2.0 video is 8 seconds long. You can generate multiple clips and join them in your own editor.",
+                    "q": "How long are Flow 2.0 videos?"
+                },
+                {
+                    "a": "No. Flow 2.0 creates an AI keyframe from your prompt and applies a cinematic zoom or pan camera move. It does not animate characters or objects inside the frame.",
+                    "q": "Are these true AI-motion videos?"
+                },
+                {
+                    "a": "Yes. Finished videos can be downloaded as MP4 or WebM. A small provider watermark from the AI keyframe may appear in the clip.",
+                    "q": "Can I download Flow 2.0 videos as MP4 files?"
+                }
+            ],
+            "h1": "Free AI Video Generator",
+            "imageAlt": "AI-generated cinematic frame of a neon cyberpunk street in the rain",
+            "intro": "Describe a scene, choose a style and camera move, and Flow 2.0 turns your prompt into an 8-second video you can download as MP4 or WebM. Videos are unlimited with a free account, and no credit card is required.",
+            "keywords": "free AI video generator, text to video online, AI video maker, free text to video AI, Flow 2.0",
+            "metaDescription": "Turn a text prompt into a free 8-second AI video with Flow 2.0. Unlimited videos, camera moves, MP4/WebM downloads, and no credit card.",
+            "navLabel": "Free AI Video Generator",
+            "sections": [
+                {
+                    "bullets": [
+                        "Unlimited 8-second videos with a free account",
+                        "Zoom in, zoom out, pan left, and pan right camera moves",
+                        "16:9 for YouTube, 9:16 for Shorts and Reels, or 1:1 for square posts",
+                        "Download finished clips as MP4 or WebM"
+                    ],
+                    "heading": "How text-to-video works in Flow 2.0",
+                    "paragraphs": [
+                        "Start with one clear sentence: the subject, setting, lighting, and mood. Then pick Cinematic, Anime, 3D Render, or Realistic; choose 16:9, 9:16, or 1:1; and select a zoom or pan. Flow 2.0 first creates an AI keyframe from your prompt, then applies the camera move and exports an 8-second clip.",
+                        "That makes it useful for quick scene ideas, social clips, storyboards, product concepts, and visual drafts when you want to test many directions without paying for every attempt."
+                    ]
+                },
+                {
+                    "bullets": [],
+                    "heading": "Write prompts that give the camera something to reveal",
+                    "paragraphs": [
+                        "A strong video prompt names a focal point and leaves visual depth around it. For example: \u201cA lone lighthouse on black volcanic rock at blue hour, waves below, moody clouds, cinematic.\u201d A slow zoom can move toward the lighthouse, while a pan can reveal the coastline.",
+                        "Repeat the same character description, outfit, style, and setting details when you generate a sequence. That prompt discipline helps separate clips feel like scenes from the same project."
+                    ]
+                },
+                {
+                    "bullets": [],
+                    "heading": "Honest limits before you start",
+                    "paragraphs": [
+                        "Flow 2.0 videos are cinematic camera moves over one AI-generated keyframe. They are not true AI motion and do not animate characters or objects inside the frame. Each video also needs a new keyframe, so back-to-back generations may wait for the image provider\u2019s roughly 45-second cooldown.",
+                        "The provider may add a small watermark to the keyframe, and that watermark can appear in the finished video. Flow 2.0 adds no watermark of its own. You must sign in with a free account before generating."
+                    ]
+                }
+            ],
+            "slug": "free-ai-video-generator",
+            "title": "Free AI Video Generator \u2014 Text to Video Online | Flow 2.0"
+        },
+        {
+            "cta": "Create a free AI image",
+            "eyebrow": "TEXT TO IMAGE ONLINE",
+            "faq": [
+                {
+                    "a": "Yes. Every free account can generate unlimited AI images with no credit card. You must sign in before generating.",
+                    "q": "Is Flow 2.0\u2019s AI image generator free?"
+                },
+                {
+                    "a": "The free image provider allows about one image every 45 seconds. Flow 2.0 shows the cooldown and retries automatically when needed.",
+                    "q": "Why is there a wait between images?"
+                },
+                {
+                    "a": "Free images may carry a small provider watermark in the corner. Flow 2.0 adds no watermark of its own.",
+                    "q": "Do Flow 2.0 images have a watermark?"
+                },
+                {
+                    "a": "Flow 2.0 offers Cinematic, Anime, 3D Render, and Realistic styles in 16:9, 9:16, and 1:1 aspect ratios.",
+                    "q": "What image styles and sizes can I choose?"
+                }
+            ],
+            "h1": "Free AI Image Generator",
+            "imageAlt": "AI-generated realistic portrait of a jazz saxophonist in a club",
+            "intro": "Turn a written idea into an AI image for a post, storyboard, product concept, wallpaper, or story scene. Flow 2.0 gives every free account unlimited image generations with no credit card.",
+            "keywords": "free AI image generator, text to image online, AI image creator, free AI art generator, Flow 2.0",
+            "metaDescription": "Create unlimited AI images from text with Flow 2.0. Free account, four styles, three aspect ratios, full-resolution downloads, and no credit card.",
+            "navLabel": "Free AI Image Generator",
+            "sections": [
+                {
+                    "bullets": [
+                        "Unlimited AI images with no total generation cap",
+                        "Cinematic, Anime, 3D Render, and Realistic presets",
+                        "Wide, vertical, and square aspect ratios",
+                        "Saved creations and full-resolution downloads"
+                    ],
+                    "heading": "From a sentence to a finished image",
+                    "paragraphs": [
+                        "Describe the subject first, then add the setting, lighting, colors, and mood. Choose Cinematic for film-like scenes, Anime for illustrated characters, 3D Render for product-style visuals, or Realistic for photographic portraits and places.",
+                        "Use 16:9 for wide banners and video frames, 9:16 for phone wallpapers and vertical posts, or 1:1 for square social graphics. Your creations are saved to your account, and images can be downloaded at full resolution."
+                    ]
+                },
+                {
+                    "bullets": [],
+                    "heading": "Prompt tips for cleaner results",
+                    "paragraphs": [
+                        "Specific prompts usually work better than long lists of unrelated details. Name one main subject, say where it is, describe the light, and finish with the visual style. If a result is close but not right, change one detail at a time so you can see what improved it.",
+                        "For a series, reuse the same character description and style wording in every prompt. Consistent language gives separate images a better chance of looking like parts of one story or campaign."
+                    ]
+                },
+                {
+                    "bullets": [],
+                    "heading": "The free-tier limits, stated plainly",
+                    "paragraphs": [
+                        "There is no total cap on images, but the free image provider allows about one image every 45 seconds. Flow 2.0 shows the wait and retries when the provider limit is reached, so generation is paced rather than instant bulk production.",
+                        "Free images may carry a small provider watermark in the corner. Flow 2.0 adds no watermark of its own. Browsing is public, but you must sign in with a free account before generating or saving images."
+                    ]
+                }
+            ],
+            "slug": "free-ai-image-generator",
+            "title": "Free AI Image Generator \u2014 Text to Image Online | Flow 2.0"
+        },
+        {
+            "cta": "Try the free alternative",
+            "eyebrow": "A FREE, INDEPENDENT ALTERNATIVE",
+            "faq": [
+                {
+                    "a": "No. Flow 2.0 is an independent free alternative. It is not Google Flow, Veo, Sora, Runway, or Kling, and it is not affiliated with those products.",
+                    "q": "Is Flow 2.0 the same as Google Flow?"
+                },
+                {
+                    "a": "Flow 2.0 offers a simple browser-based prompt-to-scene workflow with unlimited images and unlimited 8-second videos, a free account, and no credit card.",
+                    "q": "Why use Flow 2.0 as a Google Flow alternative?"
+                },
+                {
+                    "a": "No. Flow 2.0 applies a cinematic zoom or pan camera move to one AI-generated keyframe. It does not animate characters or objects inside the frame.",
+                    "q": "Does Flow 2.0 create true AI-motion video?"
+                },
+                {
+                    "a": "Videos are 8 seconds, image generation is paced at about one image every 45 seconds, and free images may carry a small provider watermark. Sign-in is required before generation.",
+                    "q": "What are Flow 2.0\u2019s main free-tier limits?"
+                }
+            ],
+            "h1": "A Free Google Flow Alternative",
+            "imageAlt": "AI-generated space art of a violet nebula with an astronaut",
+            "intro": "Flow 2.0 gives you a simple prompt-to-scene workflow in the browser: describe an idea, generate an image or an 8-second camera-move video, and download it. It is independent and free, with no credit card required.",
+            "keywords": "Google Flow alternative, free Google Flow alternative, AI video generator alternative, Flow 2.0",
+            "metaDescription": "Flow 2.0 is an independent, free Google Flow alternative for prompt-to-scene AI video and images, with unlimited 8-second clips and no credit card.",
+            "navLabel": "Google Flow Alternative",
+            "sections": [
+                {
+                    "bullets": [
+                        "Independent product, not Google Flow or Veo",
+                        "Unlimited images and unlimited 8-second videos",
+                        "Free account required before generation; no credit card",
+                        "MP4 and WebM video downloads"
+                    ],
+                    "heading": "What Flow 2.0 is \u2014 and what it is not",
+                    "paragraphs": [
+                        "Flow 2.0 is not Google Flow and is not affiliated with Google. It is also not Veo, Sora, Runway, or Kling. It is a separate free alternative for people who want to start creating from a prompt without a subscription.",
+                        "If you specifically need Google\u2019s own models, account ecosystem, or official Google Flow workflow, use Google Flow. Flow 2.0 is the lighter option: open the studio, sign in free, describe a scene, and make unlimited images and 8-second clips."
+                    ]
+                },
+                {
+                    "bullets": [],
+                    "heading": "A familiar prompt-to-scene workflow",
+                    "paragraphs": [
+                        "Write the scene in plain language, choose a visual style and aspect ratio, then add a zoom or pan for video. Generate several versions of an idea, keep the strongest frames, and build a sequence by repeating character and setting details across prompts.",
+                        "That workflow suits early storyboards, social content, concept scenes, and quick visual experiments. It is deliberately simple rather than a full professional filmmaking suite."
+                    ]
+                },
+                {
+                    "bullets": [],
+                    "heading": "Limits to know before comparing",
+                    "paragraphs": [
+                        "Flow 2.0 videos are cinematic camera moves over one AI-generated keyframe, not true AI motion. Characters and objects inside the frame do not move independently. Image generation is paced at about one image every 45 seconds by the free provider, which can also affect back-to-back video keyframes.",
+                        "Free images may carry a small provider watermark, and videos made from those keyframes may show it too. Those trade-offs are how Flow 2.0 stays free without a paid tier or credit card."
+                    ]
+                }
+            ],
+            "slug": "google-flow-alternative",
+            "title": "Free Google Flow Alternative for AI Video | Flow 2.0"
+        }
+    ]
+}

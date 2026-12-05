@@ -29,8 +29,30 @@ import showcaseRender from "./assets/showcase-3drender.webp";
 import showcaseLandscape from "./assets/showcase-landscape.webp";
 import showcasePortrait from "./assets/showcase-portrait.webp";
 import showcaseNebula from "./assets/showcase-nebula.webp";
+import seoData from "./seo-pages.json";
 
-type View = "landing" | "studio" | "admin" | "terms" | "privacy";
+type SeoSlug =
+  | "free-ai-video-generator"
+  | "free-ai-image-generator"
+  | "google-flow-alternative";
+type View = "landing" | "studio" | "admin" | "terms" | "privacy" | SeoSlug;
+
+interface SeoPageData {
+  slug: SeoSlug;
+  title: string;
+  metaDescription: string;
+  keywords: string;
+  navLabel: string;
+  eyebrow: string;
+  h1: string;
+  intro: string;
+  cta: string;
+  imageAlt: string;
+  sections: { heading: string; paragraphs: string[]; bullets: string[] }[];
+  faq: { q: string; a: string }[];
+}
+
+const SEO_PAGES = seoData.pages as SeoPageData[];
 type StudioTab = "video" | "image" | "creations" | "profile";
 
 const SITE_URL = "https://flow2-0-ochre.vercel.app";
@@ -480,6 +502,130 @@ function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
   );
 }
 
+
+function SeoLandingPage({ page }: { page: SeoPageData }) {
+  const image =
+    page.slug === "free-ai-video-generator"
+      ? showcaseCyberpunk
+      : page.slug === "free-ai-image-generator"
+        ? showcasePortrait
+        : showcaseNebula;
+  const related = SEO_PAGES.filter((item) => item.slug !== page.slug);
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-40 border-b border-white/5 bg-[#0A0A0F]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <a href="/" aria-label="Flow 2.0 home" className="rounded-lg">
+            <Logo size={34} />
+          </a>
+          <nav aria-label="Flow 2.0 guides" className="hidden items-center gap-5 text-sm text-[var(--dim)] md:flex">
+            {SEO_PAGES.map((item) => (
+              <a
+                key={item.slug}
+                href={`/${item.slug}`}
+                aria-current={item.slug === page.slug ? "page" : undefined}
+                className={`py-2 hover:text-white ${item.slug === page.slug ? "font-semibold text-white" : ""}`}
+              >
+                {item.navLabel}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+          <div>
+            <p className="text-xs font-bold tracking-[0.22em] text-[var(--accent-2)]">{page.eyebrow}</p>
+            <h1 className="font-display mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+              {page.h1}
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--dim)] sm:text-lg">
+              {page.intro}
+            </p>
+            <a
+              href="/studio"
+              className="grad-bg btn-glow mt-7 inline-block rounded-xl px-7 py-3.5 font-display text-base font-bold text-white"
+            >
+              {page.cta}
+            </a>
+            <p className="mt-3 text-sm text-[var(--dim)]">
+              Free account and sign-in required before generation. No credit card.
+            </p>
+          </div>
+          <div className="glass overflow-hidden rounded-3xl">
+            <img
+              src={image}
+              alt={page.imageAlt}
+              className="kb kb-zoom-in w-full object-cover"
+              style={{ aspectRatio: "4/3" }}
+            />
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-4xl space-y-6 px-4 pb-14">
+          {page.sections.map((section) => (
+            <section key={section.heading} className="glass rounded-3xl p-6 sm:p-8">
+              <h2 className="font-display text-2xl font-bold">{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="mt-4 leading-relaxed text-[var(--dim)]">
+                  {paragraph}
+                </p>
+              ))}
+              {section.bullets.length > 0 && (
+                <ul className="mt-5 grid gap-3 text-sm text-[var(--dim)] sm:grid-cols-2">
+                  {section.bullets.map((bullet) => (
+                    <li key={bullet} className="rounded-xl border border-white/10 bg-black/25 px-4 py-3">
+                      {bullet}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+
+          <section className="glass rounded-3xl p-6 sm:p-8" aria-label="Frequently asked questions">
+            <h2 className="font-display text-2xl font-bold">Frequently asked questions</h2>
+            <div className="mt-5 space-y-5">
+              {page.faq.map((item) => (
+                <div key={item.q}>
+                  <h3 className="font-display font-semibold">{item.q}</h3>
+                  <p className="mt-1.5 leading-relaxed text-[var(--dim)]">{item.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <nav aria-label="More Flow 2.0 guides" className="grid gap-4 sm:grid-cols-3">
+            <a href="/" className="glass card-hover rounded-2xl p-5">
+              <span className="font-display font-bold">Flow 2.0 home</span>
+              <span className="mt-1 block text-sm text-[var(--dim)]">See the showcase, features, and full FAQ.</span>
+            </a>
+            {related.map((item) => (
+              <a key={item.slug} href={`/${item.slug}`} className="glass card-hover rounded-2xl p-5">
+                <span className="font-display font-bold">{item.navLabel}</span>
+                <span className="mt-1 block text-sm text-[var(--dim)]">{item.intro}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </main>
+
+      <footer className="border-t border-white/5 px-4 py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-[var(--dim)]">
+          <p>© {new Date().getFullYear()} Flow 2.0 · {SITE_URL}</p>
+          <div className="flex flex-wrap gap-5">
+            <a href="/" className="hover:text-white">Home</a>
+            <a href="/terms" className="hover:text-white">Terms of Service</a>
+            <a href="/privacy" className="hover:text-white">Privacy Policy</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
 function Landing({
   user,
   onStart,
@@ -925,6 +1071,11 @@ function Landing({
               <li><a className="py-1 hover:text-white" href="#alternatives">Flow vs Google Flow &amp; alternatives</a></li>
               <li><a className="py-1 hover:text-white" href="#faq">FAQ</a></li>
               <li><a className="py-1 hover:text-white" href="/studio">Creation Studio — free AI video &amp; image generator</a></li>
+              {SEO_PAGES.map((page) => (
+                <li key={page.slug}>
+                  <a className="py-1 hover:text-white" href={`/${page.slug}`}>{page.navLabel}</a>
+                </li>
+              ))}
             </ul>
           </nav>
           <nav aria-label="Legal and support" className="text-sm">
@@ -1743,6 +1894,8 @@ export default function App() {
   const [view, setView] = useState<View>(() => {
     if (typeof window === "undefined") return "landing";
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const seoPage = SEO_PAGES.find((page) => path === `/${page.slug}`);
+    if (seoPage) return seoPage.slug;
     return path === "/admin"
       ? "admin"
       : path === "/studio"
@@ -1757,7 +1910,7 @@ export default function App() {
   const [initialPrompt, setInitialPrompt] = useState("");
 
   useEffect(() => {
-    if (view === "studio" || view === "admin" || view === "terms" || view === "privacy") {
+    if (view !== "landing") {
       window.history.replaceState(null, "", `/${view}`);
     } else {
       window.history.replaceState(null, "", "/");
@@ -1813,6 +1966,9 @@ export default function App() {
         />
       )}
       {(view === "terms" || view === "privacy") && <LegalPage kind={view} />}
+      {SEO_PAGES.map(
+        (page) => view === page.slug && <SeoLandingPage key={page.slug} page={page} />,
+      )}
       {view === "studio" && user && (
         <Studio
           user={user}
