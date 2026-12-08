@@ -779,6 +779,18 @@ function Landing({
                 </div>
               ))}
             </dl>
+            <nav className="mx-auto mt-6 grid max-w-3xl gap-3 text-left sm:grid-cols-3" aria-label="Explore Flow 2.0">
+              {[
+                ["/free-ai-video-generator", "Free AI video generator", "Unlimited 8-second camera-move videos from a prompt."],
+                ["/free-ai-image-generator", "Free AI image generator", "Unlimited AI images in cinematic, anime and realistic styles."],
+                ["/google-flow-alternative", "Google Flow alternative", "An independent free option — no credit card required."],
+              ].map(([href, title, body]) => (
+                <a key={href} href={href} className="glass card-hover rounded-2xl p-4">
+                  <span className="font-display font-bold text-white">{title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-[var(--dim)]">{body}</span>
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
 

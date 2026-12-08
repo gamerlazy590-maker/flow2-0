@@ -8,7 +8,9 @@ Flow 2.0 is a free AI image & video generator web app:
 - Accounts with salted-hash passwords, per-user creations library, and an
   admin dashboard for the site owner (the first registered account).
 
-Canonical deployment: **https://flow2-0-ochre.vercel.app**
+**Try Flow 2.0 live: https://flow2-0-ochre.vercel.app**
+
+Free AI video and image pages: [video generator](https://flow2-0-ochre.vercel.app/free-ai-video-generator) · [image generator](https://flow2-0-ochre.vercel.app/free-ai-image-generator) · [Google Flow alternative](https://flow2-0-ochre.vercel.app/google-flow-alternative)
 
 > **This is the Vercel-compatible rebuild.** The previous version of Flow 2.0
 > was built for a proprietary runtime and could not deploy on Vercel (its
