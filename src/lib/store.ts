@@ -19,6 +19,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -287,6 +288,16 @@ export async function login(email: string, password: string): Promise<PublicUser
  * like the email flow (displayName from the Google profile, isAdmin only
  * for the owner email).
  */
+export async function resetPassword(email: string): Promise<string> {
+  const cleanEmail = validateEmail(email);
+  try {
+    await sendPasswordResetEmail(auth, cleanEmail);
+    return cleanEmail;
+  } catch (err) {
+    throw friendlyAuthError(err);
+  }
+}
+
 export async function signInWithGoogle(): Promise<PublicUser> {
   try {
     const provider = new GoogleAuthProvider();

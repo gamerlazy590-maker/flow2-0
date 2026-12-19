@@ -13,6 +13,7 @@ import {
   logout,
   onAuthChange,
   register,
+  resetPassword,
   signInWithGoogle,
   updateDisplayName,
   VIDEO_DURATION_SECONDS,
@@ -306,11 +307,14 @@ function AuthModal({
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     setBusy(true);
     try {
       const user =
@@ -325,8 +329,30 @@ function AuthModal({
     }
   };
 
+  const forgotPassword = async () => {
+    setError("");
+    setNotice("");
+    if (!email.trim()) {
+      setError("Enter your email address above, then tap Forgot password.");
+      document.getElementById("auth-email")?.focus();
+      return;
+    }
+    setResetBusy(true);
+    try {
+      const sentTo = await resetPassword(email);
+      setNotice(
+        `Password reset email sent to ${sentTo}. Check your inbox and spam folder, then follow the link to set a new password.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send the reset email. Please try again.");
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
   const googleSignIn = async () => {
     setError("");
+    setNotice("");
     setBusy(true);
     try {
       onAuthed(await signInWithGoogle());
@@ -386,7 +412,24 @@ function AuthModal({
             onChange={setPassword}
             placeholder="At least 6 characters"
           />
+          {mode === "login" && (
+            <div className="mt-2 text-right">
+              <button
+                type="button"
+                onClick={forgotPassword}
+                disabled={busy || resetBusy}
+                className="text-sm font-semibold text-[var(--accent-2)] hover:underline disabled:opacity-60"
+              >
+                {resetBusy ? "Sending reset email…" : "Forgot password?"}
+              </button>
+            </div>
+          )}
         </div>
+        {notice && (
+          <p role="status" className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+            {notice}
+          </p>
+        )}
         {error && (
           <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
             {error}
@@ -394,7 +437,7 @@ function AuthModal({
         )}
         <button
           type="submit"
-          disabled={busy}
+          disabled={busy || resetBusy}
           className="grad-bg btn-glow w-full rounded-xl py-3 font-display font-bold text-white disabled:opacity-60"
         >
           {busy ? "Please wait…" : mode === "register" ? "Create free account" : "Sign in"}
@@ -405,8 +448,10 @@ function AuthModal({
         onClick={() => {
           setMode(mode === "register" ? "login" : "register");
           setError("");
+          setNotice("");
         }}
-        className="mt-3 w-full text-center text-sm font-semibold text-[var(--accent-2)] hover:underline"
+        disabled={busy || resetBusy}
+        className="mt-3 w-full text-center text-sm font-semibold text-[var(--accent-2)] hover:underline disabled:opacity-60"
       >
         {mode === "register"
           ? "Already have an account? Sign in"
@@ -418,7 +463,7 @@ function AuthModal({
       <button
         type="button"
         onClick={googleSignIn}
-        disabled={busy}
+        disabled={busy || resetBusy}
         aria-label="Continue with Google"
         className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white/5 py-3 font-semibold hover:bg-white/10 disabled:opacity-60"
       >
