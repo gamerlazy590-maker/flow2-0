@@ -239,6 +239,61 @@ function Modal({
   );
 }
 
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  minLength,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoComplete?: string;
+  minLength?: number;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={show ? "text" : "password"}
+        required
+        minLength={minLength}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-xl border border-[var(--border)] bg-black/40 py-2.5 pl-4 pr-12 outline-none focus:border-[var(--accent)]"
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        title={show ? "Hide password" : "Show password"}
+        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-white/10 hover:text-white"
+      >
+        {show ? (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+            <line x1="2" x2="22" y1="2" y2="22" />
+          </svg>
+        ) : (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
+
 function AuthModal({
   onClose,
   onAuthed,
@@ -323,14 +378,12 @@ function AuthModal({
           <label htmlFor="auth-password" className="mb-1 block text-sm font-semibold">
             Password
           </label>
-          <input
+          <PasswordInput
             id="auth-password"
-            type="password"
-            required
             minLength={6}
+            autoComplete={mode === "register" ? "new-password" : "current-password"}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border)] bg-black/40 px-4 py-2.5 outline-none focus:border-[var(--accent)]"
+            onChange={setPassword}
             placeholder="At least 6 characters"
           />
         </div>
@@ -1623,25 +1676,21 @@ function ProfileTab({ user, onUserChange }: { user: PublicUser; onUserChange: (u
         <form onSubmit={savePassword} className="mt-3 space-y-3">
           <div>
             <label htmlFor="pw-current" className="mb-1 block text-sm font-semibold">Current password</label>
-            <input
+            <PasswordInput
               id="pw-current"
-              type="password"
-              required
+              autoComplete="current-password"
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-black/40 px-4 py-2.5 outline-none focus:border-[var(--accent)]"
+              onChange={setCurrentPassword}
             />
           </div>
           <div>
             <label htmlFor="pw-new" className="mb-1 block text-sm font-semibold">New password</label>
-            <input
+            <PasswordInput
               id="pw-new"
-              type="password"
-              required
               minLength={6}
+              autoComplete="new-password"
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-black/40 px-4 py-2.5 outline-none focus:border-[var(--accent)]"
+              onChange={setNewPassword}
             />
           </div>
           {msg && <p className="text-sm text-emerald-300">{msg}</p>}
