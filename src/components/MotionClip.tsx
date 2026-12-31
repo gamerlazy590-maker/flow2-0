@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { VIDEO_DURATION_SECONDS } from "../lib/store";
 import { convertWebmToMp4 } from "../lib/mp4";
+import { trackEvent } from "../lib/analytics";
 import type { AspectRatio, CameraMotion } from "../lib/store";
 
 /**
@@ -137,6 +138,7 @@ export function MotionClip({
       const blob = await recordWebm();
       lastWebmRef.current = blob;
       downloadBlob(blob, "flow2-video.webm");
+      trackEvent("download_webm", { file_format: "webm", generation_kind: "video" });
       setExportMsg("Clip downloaded as WebM (8 seconds).");
     } catch (err) {
       setExportMsg(
@@ -156,6 +158,7 @@ export function MotionClip({
       setExportMsg("Converting to MP4…");
       const mp4 = await convertWebmToMp4(webm, (p) => setConvertProgress(p));
       downloadBlob(mp4, "flow2-video.mp4");
+      trackEvent("download_mp4", { file_format: "mp4", generation_kind: "video" });
       setExportMsg("Clip downloaded as MP4 (8 seconds).");
     } catch {
       setExportMsg("MP4 conversion failed — WebM download still works.");

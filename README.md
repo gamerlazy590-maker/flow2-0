@@ -139,3 +139,13 @@ npm run preview        # serve the production build locally
 - **"My account is gone":** accounts live in browser localStorage only.
   A different browser, device, or cleared data means a fresh start — this
   is by design in this free, serverless version.
+
+
+## Guides
+
+- [Free AI video generator](https://flow2-0-ochre.vercel.app/free-ai-video-generator)
+- [Free AI image generator](https://flow2-0-ochre.vercel.app/free-ai-image-generator)
+- [Google Flow alternative](https://flow2-0-ochre.vercel.app/google-flow-alternative)
+- [AI storyboard generator](https://flow2-0-ochre.vercel.app/ai-storyboard-generator)
+- [Anime AI image generator](https://flow2-0-ochre.vercel.app/anime-ai-image-generator)
+- [Free AI B-roll generator](https://flow2-0-ochre.vercel.app/free-ai-b-roll-generator)

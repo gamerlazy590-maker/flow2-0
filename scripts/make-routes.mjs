@@ -116,9 +116,33 @@ function replaceNoscript(html, meta) {
         `<a href="/${page.slug}">${escapeHtml(page.navLabel)}</a>`,
     )
     .join(" · ");
+  const sections = (meta.page.sections || [])
+    .map(
+      (section) =>
+        `<h2>${escapeHtml(section.heading)}</h2>` +
+        section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("") +
+        (section.bullets?.length
+          ? `<ul>${section.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>`
+          : ""),
+    )
+    .join("");
+  const examples = meta.page.examples?.length
+    ? `<h2>Copyable example prompts</h2><ul>${meta.page.examples
+        .map(
+          (example) =>
+            `<li><strong>${escapeHtml(example.label)}:</strong> ${escapeHtml(example.prompt)} — ${escapeHtml(example.note)}</li>`,
+        )
+        .join("")}</ul>`
+    : "";
+  const faqs = `<h2>Frequently asked questions</h2>${meta.page.faq
+    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
+    .join("")}`;
   const fallback = `<noscript>
       <h1>${escapeHtml(meta.page.h1)}</h1>
       <p>${escapeHtml(meta.page.intro)}</p>
+      ${sections}
+      ${examples}
+      ${faqs}
       <p><a href="/studio">${escapeHtml(meta.page.cta)}</a> · <a href="/">Flow 2.0 home</a> · ${related}</p>
       <p>Free account and sign-in required before generation. Please enable JavaScript to use the Creation Studio.</p>
     </noscript>`;

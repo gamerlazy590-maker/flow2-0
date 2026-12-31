@@ -24,6 +24,7 @@ import {
   type StylePreset,
 } from "./lib/store";
 import { generateImage, getCooldownRemainingMs } from "./lib/pollinations";
+import { trackEvent } from "./lib/analytics";
 import showcaseCyberpunk from "./assets/showcase-cyberpunk.webp";
 import showcaseAnime from "./assets/showcase-anime.webp";
 import showcaseRender from "./assets/showcase-3drender.webp";
@@ -35,7 +36,10 @@ import seoData from "./seo-pages.json";
 type SeoSlug =
   | "free-ai-video-generator"
   | "free-ai-image-generator"
-  | "google-flow-alternative";
+  | "google-flow-alternative"
+  | "ai-storyboard-generator"
+  | "anime-ai-image-generator"
+  | "free-ai-b-roll-generator";
 type View = "landing" | "studio" | "admin" | "terms" | "privacy" | SeoSlug;
 
 interface SeoPageData {
@@ -50,6 +54,7 @@ interface SeoPageData {
   cta: string;
   imageAlt: string;
   sections: { heading: string; paragraphs: string[]; bullets: string[] }[];
+  examples?: { label: string; prompt: string; note: string }[];
   faq: { q: string; a: string }[];
 }
 
@@ -321,6 +326,7 @@ function AuthModal({
         mode === "register"
           ? await register(email, password, displayName)
           : await login(email, password);
+      trackEvent(mode === "register" ? "sign_up" : "login", { method: "email" });
       onAuthed(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -355,7 +361,9 @@ function AuthModal({
     setNotice("");
     setBusy(true);
     try {
-      onAuthed(await signInWithGoogle());
+      const user = await signInWithGoogle();
+      trackEvent("login", { method: "google" });
+      onAuthed(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -603,11 +611,15 @@ function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
 
 function SeoLandingPage({ page }: { page: SeoPageData }) {
   const image =
-    page.slug === "free-ai-video-generator"
+    page.slug === "free-ai-video-generator" || page.slug === "free-ai-b-roll-generator"
       ? showcaseCyberpunk
       : page.slug === "free-ai-image-generator"
         ? showcasePortrait
-        : showcaseNebula;
+        : page.slug === "anime-ai-image-generator"
+          ? showcaseAnime
+          : page.slug === "ai-storyboard-generator"
+            ? showcaseLandscape
+            : showcaseNebula;
   const related = SEO_PAGES.filter((item) => item.slug !== page.slug);
 
   return (
@@ -644,6 +656,7 @@ function SeoLandingPage({ page }: { page: SeoPageData }) {
             </p>
             <a
               href="/studio"
+              onClick={() => trackEvent("cta_click", { cta_location: `seo_hero_${page.slug}` })}
               className="grad-bg btn-glow mt-7 inline-block rounded-xl px-7 py-3.5 font-display text-base font-bold text-white"
             >
               {page.cta}
@@ -683,6 +696,24 @@ function SeoLandingPage({ page }: { page: SeoPageData }) {
             </section>
           ))}
 
+          {page.examples && page.examples.length > 0 && (
+            <section className="glass rounded-3xl p-6 sm:p-8" aria-label="Example prompts">
+              <h2 className="font-display text-2xl font-bold">Copyable example prompts</h2>
+              <p className="mt-3 leading-relaxed text-[var(--dim)]">
+                Paste one into the studio, then change the subject, setting, and mood for your project.
+              </p>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {page.examples.map((example) => (
+                  <article key={example.label} className="rounded-2xl border border-white/10 bg-black/25 p-4">
+                    <h3 className="font-display font-bold">{example.label}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-white/90">“{example.prompt}”</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{example.note}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="glass rounded-3xl p-6 sm:p-8" aria-label="Frequently asked questions">
             <h2 className="font-display text-2xl font-bold">Frequently asked questions</h2>
             <div className="mt-5 space-y-5">
@@ -701,7 +732,7 @@ function SeoLandingPage({ page }: { page: SeoPageData }) {
               <span className="mt-1 block text-sm text-[var(--dim)]">See the showcase, features, and full FAQ.</span>
             </a>
             {related.map((item) => (
-              <a key={item.slug} href={`/${item.slug}`} className="glass card-hover rounded-2xl p-5">
+              <a key={item.slug} href={`/${item.slug}`} onClick={() => trackEvent("cta_click", { cta_location: `seo_related_${item.slug}` })} className="glass card-hover rounded-2xl p-5">
                 <span className="font-display font-bold">{item.navLabel}</span>
                 <span className="mt-1 block text-sm text-[var(--dim)]">{item.intro}</span>
               </a>
@@ -730,7 +761,7 @@ function Landing({
   onSignIn,
 }: {
   user: PublicUser | null;
-  onStart: (prompt?: string) => void;
+  onStart: (prompt?: string, location?: string) => void;
   onSignIn: () => void;
 }) {
   const [heroPrompt, setHeroPrompt] = useState(
@@ -756,7 +787,7 @@ function Landing({
             {user ? (
               <button
                 type="button"
-                onClick={() => onStart()}
+                onClick={() => onStart(undefined, "header_open_studio")}
                 className="grad-bg btn-glow rounded-xl px-4 py-2 font-display text-sm font-bold text-white"
               >
                 Open Studio
@@ -765,14 +796,14 @@ function Landing({
               <>
                 <button
                   type="button"
-                  onClick={onSignIn}
+                  onClick={() => { trackEvent("cta_click", { cta_location: "header_sign_in" }); onSignIn(); }}
                   className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:bg-white/10"
                 >
                   Sign in
                 </button>
                 <button
                   type="button"
-                  onClick={() => onStart()}
+                  onClick={() => onStart(undefined, "header_start_free")}
                   className="grad-bg btn-glow hidden rounded-xl px-4 py-2 font-display text-sm font-bold text-white sm:block"
                 >
                   Start Creating Free
@@ -837,7 +868,7 @@ function Landing({
                 <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-[var(--dim)]">16:9</span>
                 <button
                   type="button"
-                  onClick={() => onStart(heroPrompt)}
+                  onClick={() => onStart(heroPrompt, "hero_generate")}
                   className="grad-bg btn-glow ml-auto rounded-xl px-5 py-2.5 font-display font-bold text-white"
                 >
                   ✨ Generate
@@ -851,7 +882,7 @@ function Landing({
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => onStart()}
+                onClick={() => onStart(undefined, "landing_section_cta")}
                 className="grad-bg btn-glow rounded-xl px-7 py-3.5 font-display text-base font-bold text-white"
               >
                 Start Creating Free
@@ -882,8 +913,11 @@ function Landing({
                 ["/free-ai-video-generator", "Free AI video generator", "Unlimited 8-second camera-move videos from a prompt."],
                 ["/free-ai-image-generator", "Free AI image generator", "Unlimited AI images in cinematic, anime and realistic styles."],
                 ["/google-flow-alternative", "Google Flow alternative", "An independent free option — no credit card required."],
+                ["/ai-storyboard-generator", "AI storyboard generator", "Plan scenes frame by frame with copyable prompts."],
+                ["/anime-ai-image-generator", "Anime AI image generator", "Create anime characters and scenes from a prompt."],
+                ["/free-ai-b-roll-generator", "Free AI B-roll generator", "Make 8-second background clips for YouTube videos."],
               ].map(([href, title, body]) => (
-                <a key={href} href={href} className="glass card-hover rounded-2xl p-4">
+                <a key={href} href={href} onClick={() => trackEvent("cta_click", { cta_location: `home_explore_${href.slice(1)}` })} className="glass card-hover rounded-2xl p-4">
                   <span className="font-display font-bold text-white">{title}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-[var(--dim)]">{body}</span>
                 </a>
@@ -934,7 +968,7 @@ function Landing({
               </p>
               <button
                 type="button"
-                onClick={() => onStart()}
+                onClick={() => onStart(undefined, "landing_section_cta")}
                 className="grad-bg btn-glow mt-5 rounded-xl px-6 py-3 font-display font-bold text-white"
               >
                 Open the Flow studio
@@ -1041,7 +1075,7 @@ function Landing({
             </div>
             <button
               type="button"
-              onClick={() => onStart()}
+              onClick={() => onStart(undefined, "landing_section_cta")}
               className="grad-bg btn-glow mt-4 rounded-xl px-6 py-3 font-display font-bold text-white sm:mt-0"
             >
               Try it now — free
@@ -1274,15 +1308,23 @@ function GeneratorPanel({
     setFormError("");
     setStatusMsg("");
     if (prompt.trim().length < 3) {
+      trackEvent("generate_error", { generation_kind: kind, error_category: "prompt_too_short" });
       setFormError("Describe what you want to create — at least a few words.");
       return;
     }
     if (cooldownLeft > 0) {
+      trackEvent("generate_error", { generation_kind: kind, error_category: "cooldown" });
       setFormError(
         `Free limit: 1 image per 45 seconds — next try in ${cooldownLeft}s.`,
       );
       return;
     }
+    trackEvent("generate_start", {
+      generation_kind: kind,
+      style_preset: style,
+      aspect_ratio: ratio,
+      camera_motion: kind === "video" ? motion : undefined,
+    });
     setBusy(true);
     try {
       // Generate FIRST, and only record the creation after a real
@@ -1313,8 +1355,15 @@ function GeneratorPanel({
       if (kind === "image") await bumpImageCount(user.uid);
       if (kind === "video") await bumpVideoCount(user.uid);
       setLatest(creation);
+      trackEvent("generate_success", {
+        generation_kind: kind,
+        style_preset: style,
+        aspect_ratio: ratio,
+        camera_motion: kind === "video" ? motion : undefined,
+      });
       setStatusMsg("");
     } catch (err) {
+      trackEvent("generate_error", { generation_kind: kind, error_category: "provider_or_save" });
       setStatusMsg("");
       setFormError(err instanceof Error ? err.message : "Generation failed. Please try again.");
     } finally {
@@ -1518,6 +1567,7 @@ function GeneratorPanel({
                 />
                 <a
                   href={latest.imageUrl}
+                  onClick={() => trackEvent("download_image", { file_format: "jpg" })}
                   download="flow2-image.jpg"
                   target="_blank"
                   rel="noreferrer"
@@ -1631,6 +1681,7 @@ function CreationsGrid({ user }: { user: PublicUser }) {
                 {c.kind === "image" && (
                   <a
                     href={c.imageUrl}
+                    onClick={() => trackEvent("download_image", { file_format: "jpg" })}
                     download="flow2-image.jpg"
                     target="_blank"
                     rel="noreferrer"
@@ -2016,10 +2067,11 @@ export default function App() {
   const [initialPrompt, setInitialPrompt] = useState("");
 
   useEffect(() => {
+    const search = window.location.search;
     if (view !== "landing") {
-      window.history.replaceState(null, "", `/${view}`);
+      window.history.replaceState(null, "", `/${view}${search}`);
     } else {
-      window.history.replaceState(null, "", "/");
+      window.history.replaceState(null, "", `/${search}`);
     }
   }, [view]);
 
@@ -2033,7 +2085,8 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  const openStudio = (prompt?: string) => {
+  const openStudio = (prompt?: string, location = "landing_cta") => {
+    trackEvent("cta_click", { cta_location: location, signed_in: Boolean(user) });
     if (prompt) setInitialPrompt(prompt);
     if (user) {
       setView("studio");
@@ -2113,7 +2166,7 @@ export default function App() {
           </p>
           <button
             type="button"
-            onClick={() => setAuthOpen(true)}
+            onClick={() => { trackEvent("cta_click", { cta_location: "studio_gate_sign_in" }); setAuthOpen(true); }}
             className="grad-bg btn-glow mt-6 rounded-xl px-6 py-3 font-display font-bold text-white"
           >
             Sign in / Create account
